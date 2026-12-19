@@ -4,232 +4,312 @@
 
 # Looma Docs
 
-**El procesador de textos de escritorio para quienes escriben en serio.**<br />
-Motor nativo en Rust, fidelidad `.docx`, corrector bilingüe y un asistente de IA que tú controlas.
+**The open-source desktop word processor for people who write seriously.**<br />
+Native Rust engine, `.docx` fidelity, bilingual spell checking, and an AI assistant that only does what you tell it to.
 
-[![Última versión](https://img.shields.io/github/v/release/Boxode/looma-docs?display_name=tag&sort=semver&label=versi%C3%B3n&color=2F6BFF)](https://github.com/Boxode/looma-docs/releases/latest)
-[![Compilación](https://img.shields.io/github/actions/workflow/status/Boxode/looma-docs/release.yml?label=compilaci%C3%B3n)](https://github.com/Boxode/looma-docs/actions/workflows/release.yml)
-[![Tests y seguridad](https://img.shields.io/github/actions/workflow/status/Boxode/looma-docs/ci.yml?label=tests%20y%20seguridad)](https://github.com/Boxode/looma-docs/actions/workflows/ci.yml)
-[![Licencia](https://img.shields.io/badge/licencia-Apache%202.0-D22128)](LICENSE)
-![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1f2937)
+[![Latest release](https://img.shields.io/github/v/release/Boxode/looma-docs?display_name=tag&sort=semver&label=release&color=2F6BFF)](https://github.com/Boxode/looma-docs/releases/latest)
+[![Build](https://img.shields.io/github/actions/workflow/status/Boxode/looma-docs/release.yml?label=build)](https://github.com/Boxode/looma-docs/actions/workflows/release.yml)
+[![Tests and security](https://img.shields.io/github/actions/workflow/status/Boxode/looma-docs/ci.yml?label=tests%20and%20security)](https://github.com/Boxode/looma-docs/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache%202.0-D22128)](LICENSE)
+![Platforms](https://img.shields.io/badge/platforms-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1f2937)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
-![Rust](https://img.shields.io/badge/Rust-motor%20nativo-000000?logo=rust&logoColor=white)
+![Rust](https://img.shields.io/badge/Rust-native%20engine-000000?logo=rust&logoColor=white)
 ![React 19](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)
 
-[Descargar](https://github.com/Boxode/looma-docs/releases/latest) ·
-[Sitio web](https://getlooma.one/apps/docs) ·
-[Reportar un problema](https://github.com/Boxode/looma-docs/issues)
+[Download](https://github.com/Boxode/looma-docs/releases/latest) ·
+[Website](https://getlooma.one/apps/docs) ·
+[Report an issue](https://github.com/Boxode/looma-docs/issues)
+
+<p align="center">
+  <img src="docs/images/editor-dark.png" alt="Looma Docs editing an executive report: ribbon with Home tab, ruler, a letter-size page with a title block, a table and a callout, and the status bar showing page, word count and spelling." width="100%" />
+  <br />
+  <sub><b>A familiar ribbon, a real page.</b> The Executive Report template, in the default dark theme. Screenshots show the Spanish interface.</sub>
+</p>
 
 </div>
 
 ---
 
-> **Estado del proyecto:** versión **0.1.0**. Es una versión temprana: la base funciona y se prueba de forma
-> automática, pero todavía no es una versión estable. Úsala sabiendo que habrá cambios y errores por corregir.
+> **Project status:** version **0.1.0**. This is an early release: the foundation works and is tested
+> automatically, but it is not a stable version yet. Use it knowing that things will change and bugs remain to be fixed.
 
-## Resumen ejecutivo
+## A tour
 
-Looma Docs es el procesador de textos de código abierto de la suite **Looma One**. Está construido sobre un motor de documentos
-propio escrito en **Rust** y una interfaz en **React**, empaquetados con **Tauri v2** en una aplicación de escritorio
-ligera, sin Electron.
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/home.png" alt="Start screen with a greeting, a row of document templates (blank document, welcome tour, executive report, letterhead, meeting minutes, résumé) and an empty recent-documents list." width="100%" />
+      <p align="center"><sub><b>Start.</b> Templates, recent and pinned documents, and one click to open a file from your computer.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/editor-light.png" alt="The same executive report on the Constellation theme, with a white page on a blue workspace." width="100%" />
+      <p align="center"><sub><b>Themes.</b> Four interface themes. Shown here: Constellation, with a white page.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/insert.png" alt="Insert tab of the ribbon with cover page, blank page, page break, tables, images, shapes, icons, SmartArt, charts, links, bookmarks, cross references, comments, headers and footers, page numbers, text box, equations and symbols." width="100%" />
+      <p align="center"><sub><b>Everything in its usual place.</b> If you know a classic word processor, you already know where things are.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/review.png" alt="Review tab of the ribbon with spelling, word count, read aloud, comments, track changes and language." width="100%" />
+      <p align="center"><sub><b>Review.</b> Bilingual spell checking, comments, track changes, read aloud and word count.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/ai-models.png" alt="AI panel, Models tab, with Copilot-style suggestions toggle and provider cards for Google Gemini, Anthropic Claude, OpenAI, xAI Grok and a custom Ollama endpoint, each with an API key field and a test-connection button." width="100%" />
+      <p align="center"><sub><b>Your keys, your provider.</b> Gemini, Claude, OpenAI, Grok, or any OpenAI-compatible endpoint such as Ollama.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/ai-mcp.png" alt="AI panel, MCPs tab, with a form to connect a Model Context Protocol server over remote HTTP/SSE or local stdio." width="100%" />
+      <p align="center"><sub><b>MCP built in.</b> Connect Model Context Protocol servers over HTTP or stdio and let the assistant use their tools.</sub></p>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <img src="docs/images/ai-assistant.png" alt="AI panel, Assistant tab, showing per-document memory with a goal and tone field, and buttons to suggest, improve coherence, continue the text and summarize the document." width="100%" />
+      <p align="center"><sub><b>Per-document memory.</b> Give the assistant a goal and a tone once; it remembers them for that document only.</sub></p>
+    </td>
+    <td width="50%" valign="top">
+      <img src="docs/images/command-palette.png" alt="Command palette opened with Ctrl+K, listing commands such as save as .docx, export a precision PDF, spelling and style checker, hide the ruler and switch the theme." width="100%" />
+      <p align="center"><sub><b>Command palette.</b> <kbd>Ctrl</kbd>+<kbd>K</kbd> finds any command by name, with its shortcut.</sub></p>
+    </td>
+  </tr>
+</table>
 
-Se diseñó alrededor de tres ideas:
+## Why Looma Docs
 
-1. **Tus documentos son tuyos.** Todo se procesa en tu equipo. Los archivos solo salen de él si tú configuras un
-   proveedor de IA externo o un servidor MCP.
-2. **Compatibilidad real con Word.** Abre y guarda `.docx` con un motor propio de OpenXML y maquetación, no con una
-   conversión a medias.
-3. **IA opcional y bajo tu control.** Usa tu propia clave de API, un modelo local o ninguna. Hay una edición
-   portable que ni siquiera contiene el código de IA.
+- **Familiar.** A full ribbon (Home, Insert, Draw, Design, Layout, References, Mailings, Review, View, Help), styles
+  gallery, ruler, and the shortcuts you already know.
+- **Your files.** Opens and saves `.docx` through its own OpenXML engine, keeps a native `.looma` format, reads `.txt`,
+  and exports or prints to PDF.
+- **Private by default.** Documents are processed on your machine. They only leave it if you configure an external AI
+  provider or an MCP server.
+- **AI you control.** Bring your own key, run a local model, or use none. The **portable edition does not even
+  contain the AI code**.
+- **Light.** A Rust core inside a Tauri v2 shell. No bundled Chromium, no Electron.
+- **Open.** Apache License 2.0, with security tests that gate every release.
+- **Cross-platform.** Windows, macOS (Apple Silicon and Intel) and Linux.
 
-## Qué incluye
+### How it compares
 
-### Edición de documentos
+| | Looma Docs | Microsoft Word | LibreOffice Writer | Google Docs |
+| --- | :-: | :-: | :-: | :-: |
+| Free to use | ✅ | ⚠️ paid desktop app, free web version | ✅ | ✅ with a Google account |
+| Open source | ✅ Apache 2.0 | ❌ | ✅ | ❌ |
+| Runs as a desktop app on Windows, macOS **and** Linux | ✅ | ❌ no Linux | ✅ | ❌ browser |
+| Works fully offline | ✅ | ✅ | ✅ | ⚠️ needs setup |
+| Opens and saves `.docx` | ✅ | ✅ | ✅ | ✅ import and export |
+| AI assistant with **your own API key** | ✅ | ❌ | ❌ | ❌ |
+| Local AI models, no cloud | ✅ Windows for now | ❌ | ❌ | ❌ |
+| MCP servers as assistant tools | ✅ | ❌ | ❌ | ❌ |
+| Edition with **no AI code at all** | ✅ portable | ❌ | n/a | ❌ |
+| Per-document AI memory | ✅ | ❌ | ❌ | ❌ |
 
-- Editor con **cinta de opciones** completa (Inicio, Insertar, Diseño, Disposición, Referencias, Correspondencia,
-  Revisar, Vista, Dibujar y Ayuda), más pestañas contextuales para tablas.
-- **Formatos:** abre y guarda `.docx` (compatible con Microsoft Word), el formato nativo `.looma` y texto plano `.txt`.
-  Exporta e imprime a **PDF**.
-- **Motor de documentos en Rust:** lectura y escritura OpenXML, maquetación y tablas, con métricas tipográficas del
-  sistema.
-- **Plantillas** en español e inglés.
-- Interfaz en **español e inglés**.
+<sub>This is a high-level comparison of default installations, written in good faith. Products change, so check each
+one for current details. "Not built in" is not a criticism: those products simply make different choices.</sub>
 
-### Revisión ortográfica
+## What's included
 
-- Corrector **bilingüe (español e inglés)** con sugerencias, basado en diccionarios Hunspell.
-- Diccionario personal, guardado en tu equipo.
+### Document editing
 
-### Inteligencia artificial y MCP (opcional)
+- Editor with a full **ribbon**, plus contextual tabs for tables.
+- **Formats:** opens and saves `.docx` (compatible with Microsoft Word), the native `.looma` format and plain `.txt`.
+  Exports and prints to **PDF**.
+- **Rust document engine:** OpenXML reading and writing, layout and tables, using the system's font metrics.
+- **15 templates** in Spanish and English.
+- **Command palette** (<kbd>Ctrl</kbd>+<kbd>K</kbd>), focus mode and a built-in Help Center with tutorials and shortcuts.
+- Interface in **Spanish and English**.
 
-| Capacidad | Detalle |
+### Spell checking
+
+- **Bilingual (Spanish and English)** checker with suggestions, based on Hunspell dictionaries.
+- Personal dictionary, stored on your machine.
+
+### Artificial intelligence and MCP (optional)
+
+| Capability | Details |
 | --- | --- |
-| **Tu propia clave (BYOK)** | Google Gemini, Anthropic Claude, OpenAI, xAI Grok, o cualquier servicio compatible con la API de OpenAI (incluido Ollama). Las claves se configuran en tu equipo. |
-| **IA local** | Motor local con modelos descargables, para trabajar sin enviar texto a ningún servicio. Los requisitos de memoria dependen del modelo elegido. **Por ahora solo está disponible en Windows**; en macOS y Linux usa tu propia clave o un servicio local compatible, como Ollama. |
-| **MCP** | Conecta servidores del Model Context Protocol por **HTTP** o **stdio** para dar herramientas al asistente. Los comandos se validan antes de ejecutarse. |
-| **Sin IA** | La **edición portable** se compila sin la característica `ai`: ese código no existe en el ejecutable. |
+| **Bring your own key (BYOK)** | Google Gemini, Anthropic Claude, OpenAI, xAI Grok, or any service compatible with the OpenAI API (including Ollama). Keys are configured on your machine. |
+| **Copilot-style suggestions** | Gray ghost text as you type: <kbd>Tab</kbd> accepts, <kbd>Esc</kbd> dismisses. Can be switched off. |
+| **Local AI** | Local engine with downloadable models, to work without sending text to any service. Memory requirements depend on the chosen model. **For now it is only available on Windows**; on macOS and Linux use your own key or a compatible local service such as Ollama. |
+| **MCP** | Connect Model Context Protocol servers over **HTTP** or **stdio** to give the assistant tools. Commands are validated before they run. |
+| **No AI** | The **portable edition** is built without the `ai` feature: that code does not exist in the executable. |
 
-La IA, los servidores MCP y las claves de terceros necesitan conexión a internet, salvo que uses un modelo local.
-Escribir, editar, revisar la ortografía y guardar funcionan sin conexión.
+AI, MCP servers and third-party keys need an internet connection unless you use a local model. Writing, editing,
+spell checking and saving work offline.
 
-### Cuenta de Looma (opcional)
+### Looma account (optional)
 
-Inicia sesión con la misma cuenta que la web (correo y contraseña, Google, GitHub o Microsoft) para firmar los
-documentos con tu nombre. Sin cuenta, la app funciona igual en modo local.
+Sign in with the same account as the website (email and password, Google, GitHub or Microsoft) to sign your documents
+with your name. Without an account the app works the same in local mode.
 
-## Descargas
+## Downloads
 
-Los instaladores se publican en [**Releases**](https://github.com/Boxode/looma-docs/releases/latest).
+Installers are published under [**Releases**](https://github.com/Boxode/looma-docs/releases/latest).
 
-| Sistema | Archivo | Requisito |
+| System | File | Requirement |
 | --- | --- | --- |
-| **Windows** | `*-setup.exe` (recomendado) o `*.msi` | Windows 10 u 11 (64 bits) |
-| **macOS** | `*_universal.dmg` (Apple Silicon e Intel) | macOS 13.3 o superior |
-| **Linux** | `*.AppImage`, `*.deb` o `*.rpm` | Linux de 64 bits |
-| **Portable** (sin instalar, sin IA) | `Looma-Docs-portable-*` | Windows `.zip`, Linux AppImage, macOS `.zip` |
+| **Windows** | `*-setup.exe` (recommended) or `*.msi` | Windows 10 or 11 (64-bit) |
+| **macOS** | `*_universal.dmg` (Apple Silicon and Intel) | macOS 13.3 or later |
+| **Linux** | `*.AppImage`, `*.deb` or `*.rpm` | 64-bit Linux |
+| **Portable** (no install, no AI) | `Looma-Docs-portable-*` | Windows `.zip`, Linux AppImage, macOS `.zip` |
 
-**Aviso sobre la firma.** Esta versión aún no está firmada con certificados comerciales:
+**About code signing.** This version is not signed with commercial certificates yet:
 
-- **Windows:** SmartScreen puede mostrar una advertencia. Elige *Más información → Ejecutar de todas formas*.
-- **macOS:** si indica que la app está dañada o de un desarrollador no identificado, haz clic derecho → *Abrir*, o ejecuta
+- **Windows:** SmartScreen may show a warning. Choose *More info → Run anyway*.
+- **macOS:** if it says the app is damaged or from an unidentified developer, right-click → *Open*, or run
   `xattr -cr "/Applications/Looma Docs.app"`.
 - **Linux (AppImage):** `chmod +x Looma*.AppImage && ./Looma*.AppImage`.
 
-Hay más información, requisitos y comparativas en [getlooma.one/apps/docs](https://getlooma.one/apps/docs).
+More information, requirements and comparisons at [getlooma.one/apps/docs](https://getlooma.one/apps/docs).
 
-## Seguridad y privacidad
+## Security and privacy
 
-La seguridad se prueba en cada cambio, y los tests son una condición para publicar:
+Security is tested on every change, and the tests are a condition for publishing:
 
-- **Lector `.docx` hostil:** pruebas contra bombas ZIP, XML anidado, archivos truncados y *fuzzing*.
-- **Rutas de archivo y límites de tamaño** validados en el motor.
-- **Sanitizador de HTML:** bloquea XSS, enlaces `javascript:` y estilos remotos.
-- **Validación de comandos MCP** frente a inyección.
-- **Auditoría estática:** política de contenido (CSP), capacidades de Tauri, secretos, `eval` y workflows.
-- **Dependencias:** `pnpm audit` y `cargo audit` en cada pull request.
-- **Edición portable verificada:** el paquete se comprueba para confirmar que no contiene código de IA ni MCP.
+- **Hostile `.docx` reader:** tests against ZIP bombs, nested XML, truncated files and fuzzing.
+- **File paths and size limits** validated in the engine.
+- **HTML sanitizer:** blocks XSS, `javascript:` links and remote styles.
+- **MCP command validation** against injection.
+- **Static audit:** content security policy (CSP), Tauri capabilities, secrets, `eval` and workflows.
+- **Dependencies:** `pnpm audit` and `cargo audit` on every pull request.
+- **Verified portable edition:** the bundle is checked to confirm it contains no AI or MCP code.
 
-Looma Docs procesa tus documentos de forma local. Para informar de una vulnerabilidad, escribe a través de la sección
-de [Security Advisories](https://github.com/Boxode/looma-docs/security/advisories/new) del repositorio, sin abrir un
-issue público.
+Looma Docs processes your documents locally. To report a vulnerability, use the repository's
+[Security Advisories](https://github.com/Boxode/looma-docs/security/advisories/new) instead of opening a public issue.
+See [SECURITY.md](SECURITY.md).
 
-## Arquitectura
+## Architecture
 
 ```text
-┌────────────────────────────── Aplicación de escritorio (Tauri v2) ──────────────────────────────┐
+┌────────────────────────────── Desktop application (Tauri v2) ───────────────────────────────────┐
 │                                                                                                 │
-│  Interfaz · React 19 + TypeScript + Tailwind CSS 4        Núcleo · Rust                         │
+│  Interface · React 19 + TypeScript + Tailwind CSS 4       Core · Rust                           │
 │  ───────────────────────────────────────────────          ─────────────────────────────         │
-│  Cinta de opciones, lienzo del editor, vistas              Motor de documentos (OpenXML)         │
-│  Estado con Zustand                                        Maquetación, tablas, fuentes          │
-│  Exportación .docx y PDF                          ◄──►     Ortografía y sugerencias              │
-│  Panel de IA y MCP                                         Sistema de archivos e impresión       │
-│                                                            Cliente IA · MCP · IA local (opcional)│
+│  Ribbon, canvas editor, views                              Document engine (OpenXML)             │
+│  State with Zustand                                        Layout, tables, fonts                 │
+│  .docx and PDF export                             ◄──►     Spell checking and suggestions        │
+│  AI and MCP panel                                          File system and printing              │
+│                                                            AI client · MCP · local AI (optional) │
 └─────────────────────────────────────────────────────────────────────────────────────────────────┘
 ```
 
-| Capa | Tecnología |
+| Layer | Technology |
 | --- | --- |
-| Shell de escritorio | Tauri v2 |
-| Núcleo y motor de documentos | Rust |
-| Interfaz | React 19, TypeScript, Tailwind CSS 4, Vite 8 |
-| Estado | Zustand |
-| Editor de lienzo | `@hufe921/canvas-editor` |
-| Tests | Vitest (interfaz), `cargo test` (Rust) |
+| Desktop shell | Tauri v2 |
+| Core and document engine | Rust |
+| Interface | React 19, TypeScript, Tailwind CSS 4, Vite 8 |
+| State | Zustand |
+| Canvas editor | `@hufe921/canvas-editor` |
+| Tests | Vitest (interface), `cargo test` (Rust) |
 
-## Desarrollo
+## Status and known gaps
 
-**Requisitos:** [Node.js](https://nodejs.org) 22, [pnpm](https://pnpm.io), la [toolchain de Rust](https://rustup.rs) y los
-[requisitos de Tauri](https://v2.tauri.app/start/prerequisites/) de tu sistema.
+Looma Docs is in **early release (0.1.0)**. Being upfront about what is not done yet:
+
+- The English interface is **not fully translated yet**: some ribbon commands and the AI panel still appear in Spanish.
+- The **local AI engine is Windows-only**. macOS and Linux can use their own key or Ollama.
+- **Installers are not code-signed yet** (see the signing notes above).
+- It has not reached 1.0, so file-format details and settings may still change.
+
+Bug reports and contributions on any of these are very welcome.
+
+## Development
+
+**Requirements:** [Node.js](https://nodejs.org) 22, [pnpm](https://pnpm.io), the [Rust toolchain](https://rustup.rs) and
+the [Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system.
 
 ```bash
 pnpm install
-pnpm desktop          # aplicación de escritorio en modo desarrollo
-pnpm dev              # solo la interfaz, en el navegador
-pnpm desktop:build    # instaladores de tu sistema operativo
+pnpm desktop          # desktop app in development mode
+pnpm dev              # interface only, in the browser
+pnpm desktop:build    # installers for your operating system
 ```
 
-### Pruebas
+The screenshots in this README were captured from the app's own interface (`pnpm dev`, in a browser), with a sample
+author name and no personal data.
+
+### Tests
 
 ```bash
-pnpm test             # Vitest: sanitizador HTML, ortografía, plantillas, ayuda y atajos, IA/MCP, auditoría estática
-pnpm test:rust        # Rust: lector .docx hostil, rutas de archivo, comandos MCP, IA, ortografía
-pnpm test:all         # tipos + Vitest + Rust
+pnpm test             # Vitest: HTML sanitizer, spell checking, templates, help and shortcuts, AI/MCP, static audit
+pnpm test:rust        # Rust: hostile .docx reader, file paths, MCP commands, AI, spell checking
+pnpm test:all         # types + Vitest + Rust
 ```
 
-`.github/workflows/ci.yml` ejecuta todo esto en cada pull request. `release.yml` lo exige antes de compilar: si
-algún test falla, no se compila ni se publica nada.
+`.github/workflows/ci.yml` runs all of this on every pull request. `release.yml` requires it before building: if any
+test fails, nothing is built or published.
 
-### Cuenta de Looma en desarrollo
+### Looma account in development
 
-Looma Docs usa la misma cuenta que la web (Supabase Auth). Los valores son **públicos**, los mismos de la web;
-nunca uses la clave `service_role`.
+Looma Docs uses the same account as the website (Supabase Auth). The values are **public**, the same ones the website
+uses; never use the `service_role` key.
 
-1. Local: copia `.env.example` a `.env.local` y rellena `VITE_SUPABASE_URL` y `VITE_SUPABASE_PUBLISHABLE_KEY`.
-2. GitHub: *Settings → Secrets and variables → Actions → **Variables***: crea esas dos variables para que las
-   compilaciones las incluyan.
-3. Supabase → *Authentication → URL Configuration → Redirect URLs*: añade `http://127.0.0.1:*/callback`
-   (el inicio con Google, GitHub o Microsoft vuelve a un puerto local temporal de la app).
-4. Sin esas variables la app funciona igual, solo en modo local.
+1. Locally: copy `.env.example` to `.env.local` and fill in `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY`.
+2. GitHub: *Settings → Secrets and variables → Actions → **Variables***: create those two variables so builds include
+   them.
+3. Supabase → *Authentication → URL Configuration → Redirect URLs*: add `http://127.0.0.1:*/callback`
+   (signing in with Google, GitHub or Microsoft returns to a temporary local port of the app).
+4. Without those variables the app works the same, only in local mode.
 
-## Publicación de versiones
+## Publishing releases
 
-El flujo [`release.yml`](.github/workflows/release.yml) compila Windows, macOS (universal) y Linux, y las ediciones portables,
-con GitHub Actions:
+The [`release.yml`](.github/workflows/release.yml) workflow builds Windows, macOS (universal) and Linux, plus the
+portable editions, with GitHub Actions:
 
-- **Cada push a `main`** publica un pre-release `build-N` (se conservan los 10 últimos). La web no se entera.
-- **Una versión estable:** sube la versión en `src-tauri/tauri.conf.json`, `package.json` y `src-tauri/Cargo.toml`, y crea una
-  etiqueta que sea exactamente `v` más esa versión:
+- **Every push to `main`** publishes a `build-N` pre-release (the latest 10 are kept). The website is not notified.
+- **A stable release:** bump the version in `src-tauri/tauri.conf.json`, `package.json` and `src-tauri/Cargo.toml`, and
+  create a tag that is exactly `v` plus that version:
 
   ```bash
   git tag v0.1.0
   git push origin v0.1.0
   ```
 
-  Si la etiqueta no coincide con la versión de `tauri.conf.json`, el flujo se detiene antes de compilar.
-- Al terminar una versión estable, el trabajo `notify-site` avisa al sitio web ([`Boxode/LoomaOne`](https://github.com/Boxode/LoomaOne)),
-  que actualiza solo sus botones de descarga, tamaños, hashes y versión. Requiere el secreto `SITE_DISPATCH_TOKEN`.
-- También se puede lanzar a mano desde *Actions → Compilar y publicar → Run workflow*.
+  If the tag does not match the version in `tauri.conf.json`, the workflow stops before building.
+- When a stable release finishes, the `notify-site` job notifies the website ([`Boxode/LoomaOne`](https://github.com/Boxode/LoomaOne)),
+  which updates its download buttons, sizes, hashes and version on its own. It requires the `SITE_DISPATCH_TOKEN` secret.
+- It can also be launched manually from *Actions → Build and release → Run workflow*.
 
-Requisito único: en *Settings → Actions → General → Workflow permissions*, elige **Read and write permissions**.
+One-time requirement: in *Settings → Actions → General → Workflow permissions*, choose **Read and write permissions**.
 
-### Firma de código (opcional)
+### Code signing (optional)
 
-Para firmar y notarizar, añade los secretos de Tauri (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`,
-`APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) y expónlos como variables de entorno en el paso
-`tauri-action`.
+To sign and notarize, add the Tauri secrets (`APPLE_CERTIFICATE`, `APPLE_CERTIFICATE_PASSWORD`,
+`APPLE_SIGNING_IDENTITY`, `APPLE_ID`, `APPLE_PASSWORD`, `APPLE_TEAM_ID`) and expose them as environment variables in
+the `tauri-action` step.
 
-## Licencia y marca
+## Contributing
 
-Looma Docs es software libre, publicado bajo la [**Licencia Apache 2.0**](LICENSE). Puedes usarlo, modificarlo y
-distribuirlo, también con fines comerciales, conforme a sus términos. Consulta también [NOTICE](NOTICE).
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md) first.
 
-Las marcas Looma, Looma One y Looma Docs, sus logotipos y su diseño visual son propiedad de Looma, y la licencia no concede
-permiso para usarlas. Los diccionarios de ortografía incluyen sus propias licencias en [`public/dict`](public/dict).
+## Privacy
+
+Looma Docs includes no telemetry or analytics libraries. Documents, spell checking and editing memory stay on your machine. Network access happens
+only when you ask for it: signing in to a Looma account, calling an AI provider you configured, connecting an MCP
+server, or downloading a local model.
+
+## License and credits
+
+Looma Docs is open source, released under the [**Apache License 2.0**](LICENSE). You may use, modify and distribute it,
+including for commercial purposes, under its terms.
+
+Copyright 2026 Looma and the Looma Docs contributors. Required notices are in [NOTICE](NOTICE).
+
+- **Third-party work.** Bundled fonts, spell-checking dictionaries and main libraries keep their own licenses. Each one
+  is listed with its author and license in [ATTRIBUTION.md](ATTRIBUTION.md).
+- **Trademarks.** The names Looma, Looma One and Looma Docs and their logos are trademarks of Looma and are **not**
+  covered by the license. They may be used unmodified as part of this repository and Looma Docs. Forks and modified
+  versions must remove them. See [TRADEMARKS.md](TRADEMARKS.md).
 
 ---
 
 <div align="center">
 
-**Looma Docs** forma parte de [**Looma One**](https://getlooma.one), la suite de oficina con una memoria compartida.
+**Looma Docs** is part of [**Looma One**](https://getlooma.one), the office suite with a shared memory.
 
-<sub>© 2026 Looma · Licencia Apache 2.0 · Las marcas Looma son propiedad de Looma.</sub>
+<sub>© 2026 Looma and the Looma Docs contributors · Apache License 2.0 · The Looma trademarks are the property of Looma.</sub>
 
 </div>
-
-<details>
-<summary><strong>English summary</strong></summary>
-
-**Looma Docs** is a desktop word processor built with a native **Rust** document engine, a **React** interface and
-**Tauri v2** (no Electron). It opens and saves Word-compatible `.docx` files, ships a bilingual (Spanish/English)
-spell checker, and offers an optional AI assistant: bring your own API key (Gemini, Claude, OpenAI, Grok or any
-OpenAI-compatible service such as Ollama), run a local model, or connect MCP servers. A **portable edition** is built
-without any AI code.
-
-- **License:** Apache 2.0 (open source).
-- **Privacy:** documents are processed locally. They leave your device only if you configure an external AI provider or MCP server.
-- **Platforms:** Windows 10/11, macOS 13.3+ (Apple Silicon and Intel), and 64-bit Linux.
-- **Status:** version 0.1.0, an early release.
-- **Download:** [Releases](https://github.com/Boxode/looma-docs/releases/latest) · [getlooma.one/apps/docs](https://getlooma.one/apps/docs)
-
-</details>

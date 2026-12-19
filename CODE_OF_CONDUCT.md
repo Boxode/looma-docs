@@ -1,73 +1,69 @@
-# Código de conducta
+# Code of Conduct
 
-## Nuestro compromiso
+## Our pledge
 
-Como personas que contribuyen y mantienen este proyecto, nos comprometemos a que participar en él sea una
-experiencia libre de acoso para todas las personas, sin importar su edad, tamaño corporal, discapacidad visible o
-invisible, origen étnico, características sexuales, identidad y expresión de género, nivel de experiencia, educación,
-situación socioeconómica, nacionalidad, apariencia, raza, religión u orientación sexual.
+As contributors and maintainers of this project, we pledge to make participation a harassment-free experience for
+everyone, regardless of age, body size, visible or invisible disability, ethnicity, sex characteristics, gender
+identity and expression, level of experience, education, socio-economic status, nationality, personal appearance, race,
+religion, or sexual identity and orientation.
 
-Nos comprometemos a actuar e interactuar de maneras que contribuyan a una comunidad abierta, acogedora, diversa,
-inclusiva y saludable.
+We pledge to act and interact in ways that contribute to an open, welcoming, diverse, inclusive and healthy community.
 
-## Nuestros estándares
+## Our standards
 
-Ejemplos de comportamiento que contribuye a un entorno positivo:
+Examples of behavior that contributes to a positive environment:
 
-- Mostrar empatía y amabilidad hacia las demás personas.
-- Respetar opiniones, puntos de vista y experiencias distintas.
-- Dar y recibir comentarios constructivos con elegancia.
-- Asumir la responsabilidad de los errores, disculparse con quienes se vieron afectados y aprender de ellos.
-- Centrarse en lo que es mejor para la comunidad en su conjunto, y no solo para uno mismo.
+- Demonstrating empathy and kindness toward other people.
+- Being respectful of differing opinions, viewpoints and experiences.
+- Giving and gracefully accepting constructive feedback.
+- Accepting responsibility, apologizing to those affected by our mistakes, and learning from the experience.
+- Focusing on what is best not just for us as individuals, but for the overall community.
 
-Ejemplos de comportamiento inaceptable:
+Examples of unacceptable behavior:
 
-- El uso de lenguaje o imágenes sexualizados, y la atención o los avances sexuales de cualquier tipo.
-- Los comentarios insultantes o despectivos (*trolling*) y los ataques personales o políticos.
-- El acoso público o privado.
-- Publicar información privada de otras personas, como su dirección física o de correo, sin su permiso explícito.
-- Otras conductas que razonablemente se considerarían inapropiadas en un entorno profesional.
+- The use of sexualized language or imagery, and sexual attention or advances of any kind.
+- Trolling, insulting or derogatory comments, and personal or political attacks.
+- Public or private harassment.
+- Publishing others' private information, such as a physical or email address, without their explicit permission.
+- Other conduct which could reasonably be considered inappropriate in a professional setting.
 
-## Responsabilidades de quienes mantienen el proyecto
+## Enforcement responsibilities
 
-Quienes mantienen el proyecto son responsables de aclarar y hacer cumplir estos estándares, y tomarán medidas
-correctivas apropiadas y justas ante cualquier comportamiento que consideren inapropiado, amenazante, ofensivo o
-dañino.
+Project maintainers are responsible for clarifying and enforcing these standards and will take appropriate and fair
+corrective action in response to any behavior that they deem inappropriate, threatening, offensive or harmful.
 
-Tienen derecho y responsabilidad de eliminar, editar o rechazar comentarios, commits, código, ediciones de la wiki,
-issues y otras contribuciones que no se alineen con este código de conducta, y comunicarán los motivos cuando
-corresponda.
+Maintainers have the right and responsibility to remove, edit or reject comments, commits, code, wiki edits, issues and
+other contributions that are not aligned with this Code of Conduct, and will communicate reasons for moderation
+decisions when appropriate.
 
-## Alcance
+## Scope
 
-Este código de conducta aplica en todos los espacios del proyecto (repositorio, issues, pull requests y discusiones) y
-también cuando una persona representa oficialmente al proyecto en espacios públicos.
+This Code of Conduct applies within all project spaces (the repository, issues, pull requests and discussions), and
+also applies when an individual is officially representing the project in public spaces.
 
-## Aplicación
+## Enforcement
 
-Los casos de conducta abusiva, acosadora o inaceptable pueden comunicarse a quienes mantienen el proyecto a través de
-[getlooma.one/contact](https://getlooma.one/contact), indicando que se trata de un asunto del código de conducta.
-Todas las quejas se revisarán e investigarán con prontitud y de forma justa, y se tratará con respeto la privacidad y
-la seguridad de quien informa.
+Instances of abusive, harassing or otherwise unacceptable behavior may be reported to the project maintainers through
+[getlooma.one/contact](https://getlooma.one/contact), stating that it is a Code of Conduct matter. All complaints will
+be reviewed and investigated promptly and fairly, and the privacy and security of the reporter will be respected.
 
-Para vulnerabilidades de seguridad, no uses este canal: consulta [SECURITY.md](SECURITY.md).
+For security vulnerabilities, do not use this channel: see [SECURITY.md](SECURITY.md).
 
-## Consecuencias
+## Enforcement guidelines
 
-Quienes mantienen el proyecto seguirán estas pautas para decidir las consecuencias de cualquier acción que consideren
-una infracción:
+Maintainers will follow these guidelines in determining the consequences for any action they deem in violation of this
+Code of Conduct:
 
-1. **Corrección.** Un comentario privado y por escrito que aclare la infracción y explique por qué el
-   comportamiento fue inapropiado. Puede pedirse una disculpa pública.
-2. **Advertencia.** Una advertencia con consecuencias si el comportamiento continúa, que puede incluir la
-   prohibición de interactuar con las personas implicadas durante un tiempo determinado.
-3. **Suspensión temporal.** Una suspensión de la participación en el proyecto durante un periodo determinado.
-4. **Suspensión permanente.** Una prohibición permanente de participar en el proyecto.
+1. **Correction.** A private, written warning that clarifies the violation and explains why the behavior was
+   inappropriate. A public apology may be requested.
+2. **Warning.** A warning with consequences for continued behavior, which may include a ban on interacting with the
+   people involved for a specified period of time.
+3. **Temporary ban.** A temporary ban from participating in the project for a specified period of time.
+4. **Permanent ban.** A permanent ban from participating in the project.
 
-## Atribución
+## Attribution
 
-Este código de conducta es una adaptación del [Contributor Covenant](https://www.contributor-covenant.org), versión
-2.1, disponible en
-[contributor-covenant.org/es/version/2/1/code_of_conduct](https://www.contributor-covenant.org/es/version/2/1/code_of_conduct/).
-Contributor Covenant se publica bajo la licencia
-[CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+This Code of Conduct is adapted from the [Contributor Covenant](https://www.contributor-covenant.org), version 2.1,
+available at
+[contributor-covenant.org/version/2/1/code_of_conduct](https://www.contributor-covenant.org/version/2/1/code_of_conduct/).
+The Contributor Covenant is released under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license.

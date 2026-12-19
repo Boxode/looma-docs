@@ -1,78 +1,79 @@
-# Política de seguridad
+# Security policy
 
-La seguridad de Looma Docs es una prioridad. Procesa documentos personales y profesionales, así que tomamos en serio
-cualquier vulnerabilidad en el lector de archivos, el motor de documentos, la integración con IA y MCP, o el
-sistema de cuentas.
+The security of Looma Docs is a priority. It processes personal and professional documents, so we take any
+vulnerability seriously, whether it is in the file reader, the document engine, the AI and MCP integration, or the
+account system.
 
-## Versiones con soporte
+## Supported versions
 
-Looma Docs está en una fase temprana (0.x). Solo se corrigen las vulnerabilidades de la **versión estable más
-reciente** publicada en [Releases](https://github.com/Boxode/looma-docs/releases/latest).
+Looma Docs is at an early stage (0.x). Only vulnerabilities in the **latest stable release** published under
+[Releases](https://github.com/Boxode/looma-docs/releases/latest) are fixed.
 
-| Versión | Soporte de seguridad |
+| Version | Security support |
 | --- | --- |
-| Última versión estable | Sí |
-| Versiones anteriores | No: actualiza a la última |
-| Pre-releases `build-N` | No: son compilaciones de prueba |
+| Latest stable release | Yes |
+| Previous versions | No: update to the latest |
+| `build-N` pre-releases | No: they are test builds |
 
-## Cómo informar de una vulnerabilidad
+## How to report a vulnerability
 
-**No abras un issue público.** Usa el reporte privado de GitHub:
+**Do not open a public issue.** Use GitHub's private reporting:
 
-1. Entra a la pestaña **Security** del repositorio.
-2. Elige **Report a vulnerability**
-   ([enlace directo](https://github.com/Boxode/looma-docs/security/advisories/new)).
-3. Describe el problema con los detalles de abajo.
+1. Go to the repository's **Security** tab.
+2. Choose **Report a vulnerability**
+   ([direct link](https://github.com/Boxode/looma-docs/security/advisories/new)).
+3. Describe the problem with the details below.
 
-Si no puedes usar GitHub, escribe a través de [getlooma.one/contact](https://getlooma.one/contact) indicando solo que
-quieres informar de un problema de seguridad, **sin incluir los detalles técnicos**, y te indicaremos un canal privado.
+If you cannot use GitHub, write through [getlooma.one/contact](https://getlooma.one/contact) saying only that you want
+to report a security problem, **without including technical details**, and we will give you a private channel.
 
-### Qué incluir
+### What to include
 
-- Una descripción clara del problema y su impacto.
-- La versión de Looma Docs, el sistema operativo y la edición (instalada o portable).
-- Los pasos para reproducirlo. Si lo provoca un archivo, adjunta uno de prueba **sin información personal**.
-- Cualquier propuesta de corrección, si la tienes.
+- A clear description of the problem and its impact.
+- The Looma Docs version, the operating system and the edition (installed or portable).
+- The steps to reproduce it. If a file triggers it, attach a test file **without personal information**.
+- Any suggested fix, if you have one.
 
-## Qué puedes esperar
+## What you can expect
 
-Estos son objetivos de trabajo, no garantías contractuales:
+These are working targets, not contractual guarantees:
 
-- **Acuse de recibo** en unos 7 días.
-- **Evaluación inicial** y respuesta sobre si lo consideramos una vulnerabilidad, en unos 14 días.
-- **Corrección y publicación** lo antes posible según la gravedad. Te avisamos antes de hacerla pública.
-- **Reconocimiento** en las notas de la versión, si lo deseas.
+- **Acknowledgment** within about 7 days.
+- **Initial assessment**, and an answer on whether we consider it a vulnerability, within about 14 days.
+- **Fix and release** as soon as possible depending on severity. We will tell you before making it public.
+- **Credit** in the release notes, if you wish.
 
-Pedimos una **divulgación coordinada**: danos un plazo razonable para corregir antes de publicar los detalles.
+We ask for **coordinated disclosure**: give us a reasonable amount of time to fix the issue before publishing the
+details.
 
-## Alcance
+## Scope
 
-**Dentro del alcance** (ejemplos):
+**In scope** (examples):
 
-- Ejecución de código o corrupción de memoria al abrir un archivo (`.docx`, `.looma`, `.txt`) manipulado.
-- Bombas ZIP o de XML, o agotamiento de recursos al leer documentos.
-- Acceso a archivos fuera de lo permitido, o escritura en rutas no autorizadas.
-- Inyección de comandos mediante la configuración de servidores MCP.
-- Fuga de claves de API, tokens de sesión o contenido de documentos.
-- Ejecución de scripts (XSS) en la interfaz, o carga de recursos remotos no deseados.
-- Fallos en el flujo de inicio de sesión de la cuenta de Looma.
-- Problemas en los flujos de compilación y publicación que permitan alterar los instaladores.
+- Code execution or memory corruption when opening a manipulated file (`.docx`, `.looma`, `.txt`).
+- ZIP or XML bombs, or resource exhaustion when reading documents.
+- Access to files outside what is allowed, or writing to unauthorized paths.
+- Command injection through MCP server configuration.
+- Leaks of API keys, session tokens or document content.
+- Script execution (XSS) in the interface, or unwanted loading of remote resources.
+- Flaws in the Looma account sign-in flow.
+- Problems in the build and release workflows that would allow the installers to be tampered with.
 
-**Fuera del alcance:**
+**Out of scope:**
 
-- Vulnerabilidades de servicios de terceros (proveedores de IA, Supabase, GitHub) y de sus propias aplicaciones.
-- Ataques que requieren acceso físico al equipo o un sistema ya comprometido.
-- Las advertencias del sistema operativo por instaladores sin firmar (SmartScreen, Gatekeeper). Las conocemos.
-- Pruebas de denegación de servicio masivas, ingeniería social o *spam*.
-- Informes automáticos sin una prueba de concepto ni impacto demostrable.
+- Vulnerabilities in third-party services (AI providers, Supabase, GitHub) and in their own applications.
+- Attacks that require physical access to the machine or an already compromised system.
+- Operating system warnings for unsigned installers (SmartScreen, Gatekeeper). We know about them.
+- Large-scale denial-of-service tests, social engineering or spam.
+- Automated reports without a proof of concept or demonstrable impact.
 
-## Pruebas de buena fe
+## Good-faith research
 
-Si investigas con buena fe, dentro de este alcance y sin acceder a datos que no sean tuyos, no emprenderemos
-acciones legales por ello. Usa solo tus propias cuentas y archivos, y no dañes ni expongas datos de otras personas.
+If you research in good faith, within this scope and without accessing data that is not yours, we will not take legal
+action against you for it. Use only your own accounts and files, and do not damage or expose other people's data.
 
-## Qué hacemos nosotros
+## What we do
 
-Cada cambio ejecuta una batería de pruebas de seguridad antes de poder publicarse: lector `.docx` hostil (bombas ZIP,
-XML anidado, *fuzzing*), validación de rutas y de comandos MCP, sanitizador de HTML, auditoría estática y auditoría de
-dependencias (`pnpm audit`, `cargo audit`). Los detalles están en el [README](README.md#seguridad-y-privacidad).
+Every change runs a battery of security tests before it can be published: hostile `.docx` reader (ZIP bombs, nested
+XML, fuzzing), path and MCP command validation, HTML sanitizer, static audit and dependency audit (`pnpm audit`,
+`cargo audit`). Details are in the [README](README.md#security-and-privacy).

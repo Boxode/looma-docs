@@ -1,11 +1,13 @@
 Looma Docs
-Copyright 2026 Looma
+Copyright 2026 Looma and the Looma Docs contributors
 
-This product includes software developed by Looma (https://getlooma.one).
+This product includes software developed by Looma (https://getlooma.one) and its contributors.
 
-Third-party components keep their own licenses, including the spell-checking dictionaries in
-public/dict (see LICENSE-en.txt and LICENSE-es.txt) and the dependencies declared in
-package.json and src-tauri/Cargo.toml.
+Licensed under the Apache License, Version 2.0 (see LICENSE).
 
-The names and logos "Looma", "Looma One" and "Looma Docs" are trademarks of Looma. The Apache
-License 2.0 does not grant permission to use them (section 6).
+Third-party components keep their own licenses. The bundled fonts, spell-checking dictionaries and
+main libraries are listed, with their authors and licenses, in ATTRIBUTION.md. The full set of
+dependencies is declared in package.json and src-tauri/Cargo.toml.
+
+The names and logos "Looma", "Looma One" and "Looma Docs" are trademarks of Looma and are NOT
+covered by the Apache License 2.0 (section 6). See TRADEMARKS.md for what is and is not allowed.

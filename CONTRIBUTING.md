@@ -1,117 +1,114 @@
-# Cómo contribuir a Looma Docs
+# Contributing to Looma Docs
 
-Gracias por tu interés en mejorar Looma Docs. Esta guía explica cómo informar de errores, proponer cambios y enviar
-código. Al participar aceptas el [Código de conducta](CODE_OF_CONDUCT.md).
+Thank you for your interest in improving Looma Docs. This guide explains how to report bugs, propose changes and submit
+code. By taking part you agree to the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-> Las incidencias y los pull requests pueden estar en **español o inglés**.
+> Issues and pull requests are written in **English**.
 
-## Antes de empezar
+## Before you start
 
-- **Vulnerabilidades de seguridad:** no abras un issue público. Sigue [SECURITY.md](SECURITY.md).
-- **Licencia:** Looma Docs se publica bajo la [Licencia Apache 2.0](LICENSE). Lee la sección
-  [Licencia de las contribuciones](#licencia-de-las-contribuciones) antes de enviar código.
-- **Cambios grandes:** si vas a hacer algo que toque el motor de documentos, la interfaz principal o la IA, abre
-  primero un issue para comentarlo. Evita trabajo que luego no podamos integrar.
+- **Security vulnerabilities:** do not open a public issue. Follow [SECURITY.md](SECURITY.md).
+- **License:** Looma Docs is released under the [Apache License 2.0](LICENSE). Read
+  [License of contributions](#license-of-contributions) before submitting code.
+- **Large changes:** if you plan to touch the document engine, the main interface or the AI features, open an issue
+  first to discuss it. This avoids work that we could not merge later.
 
-## Informar de un error
+## Reporting a bug
 
-Abre un [issue](https://github.com/Boxode/looma-docs/issues/new) con:
+Open an [issue](https://github.com/Boxode/looma-docs/issues/new) with:
 
-- Qué esperabas que pasara y qué pasó.
-- Los pasos para reproducirlo. Si lo provoca un archivo, adjunta uno de prueba **sin datos personales**.
-- Versión de Looma Docs (también la puedes ver en el nombre del instalador), sistema operativo y edición (instalada o
+- What you expected to happen and what happened instead.
+- The steps to reproduce it. If a file triggers it, attach a test file **without personal data**.
+- The Looma Docs version (you can also see it in the installer's file name), operating system and edition (installed or
   portable).
-- Capturas o mensajes de error, si los hay.
+- Screenshots or error messages, if any.
 
-Antes de abrir uno, busca si ya existe un issue igual.
+Search for an existing issue before opening a new one.
 
-## Proponer una mejora
+## Proposing an improvement
 
-Abre un issue que explique el problema que quieres resolver, no solo la solución. Ten en cuenta que Looma Docs
-procesa documentos de forma local por diseño: las propuestas que envíen contenido a servicios externos sin que la
-persona lo configure no se aceptarán.
+Open an issue that explains the problem you want to solve, not only the solution. Keep in mind that Looma Docs
+processes documents locally by design: proposals that send content to external services without the user configuring
+it will not be accepted.
 
-## Preparar el entorno
+## Setting up your environment
 
-Necesitas [Node.js](https://nodejs.org) 22, [pnpm](https://pnpm.io), la [toolchain de Rust](https://rustup.rs) y los
-[requisitos de Tauri](https://v2.tauri.app/start/prerequisites/) de tu sistema.
+You need [Node.js](https://nodejs.org) 22, [pnpm](https://pnpm.io), the [Rust toolchain](https://rustup.rs) and the
+[Tauri prerequisites](https://v2.tauri.app/start/prerequisites/) for your operating system.
 
 ```bash
 git clone https://github.com/Boxode/looma-docs.git
 cd looma-docs
 pnpm install
-pnpm desktop        # aplicación de escritorio en modo desarrollo
-pnpm dev            # solo la interfaz, en el navegador
+pnpm desktop        # desktop app in development mode
+pnpm dev            # interface only, in the browser
 ```
 
-Para probar el inicio de sesión necesitas las variables de la cuenta de Looma. Está explicado en el
-[README](README.md#cuenta-de-looma-en-desarrollo). Sin ellas la app funciona en modo local.
+To try signing in you need the Looma account variables. They are explained in the
+[README](README.md#looma-account-in-development). Without them the app works in local mode.
 
-## Flujo de trabajo
+## Workflow
 
-1. Haz un *fork* y crea una rama desde `main` con un nombre descriptivo, por ejemplo `fix/tabla-pierde-bordes` o
-   `feat/atajo-de-teclado`.
-2. Haz cambios pequeños y enfocados. Un pull request, un propósito.
-3. Añade o actualiza **tests** para lo que cambies.
-4. Ejecuta todo antes de enviar:
+1. Fork the repository and create a branch from `main` with a descriptive name, for example `fix/table-loses-borders`
+   or `feat/keyboard-shortcut`.
+2. Keep changes small and focused. One pull request, one purpose.
+3. Add or update **tests** for what you change.
+4. Run everything before submitting:
 
    ```bash
-   pnpm test:all     # tipos + Vitest + Rust
+   pnpm test:all     # types + Vitest + Rust
    ```
 
-5. Haz *commit* con mensajes en el formato de [Conventional Commits](https://www.conventionalcommits.org/), como en el
-   historial del proyecto:
+5. Commit using [Conventional Commits](https://www.conventionalcommits.org/), as in the project history:
 
    ```text
-   feat(editor): añade el atajo para insertar saltos de sección
-   fix(engine): evita que las tablas anidadas pierdan los bordes
-   docs(readme): aclara los requisitos de macOS
+   feat(editor): add the shortcut to insert section breaks
+   fix(engine): stop nested tables from losing their borders
+   docs(readme): clarify the macOS requirements
    ```
 
-   Tipos habituales: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
-6. Abre el pull request contra `main`, explica **qué** cambia y **por qué**, y enlaza el issue si existe.
-   Incluye capturas si cambia la interfaz.
+   Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
+6. Open the pull request against `main`, explain **what** changes and **why**, and link the issue if there is one.
+   Include screenshots if the interface changes.
 
-El CI ejecuta los tests y las auditorías de seguridad en cada pull request. **Un pull request con tests en rojo no se
-puede integrar.**
+CI runs the tests and the security audits on every pull request. **A pull request with failing tests cannot be merged.**
 
-## Criterios del proyecto
+## Project guidelines
 
-- **Texto de la interfaz en los dos idiomas.** Todo texto visible se añade en español **e** inglés en
-  `src/i18n/translations.ts`. No se escriben textos fijos en los componentes.
-- **Seguridad primero.** Los cambios en el lector `.docx`, las rutas de archivo, el sanitizador de HTML, la validación
-  de comandos MCP o la configuración de Tauri (capacidades y CSP) necesitan tests y se revisan con más cuidado. No
-  amplíes permisos o capacidades sin justificarlo en el pull request.
-- **La edición portable no contiene IA.** El código de IA y MCP se sustituye por un módulo inerte al compilar la edición
-  portable (`vite.config.ts`, módulos `useAiMcpStore`, `AiMcpPanel` y `CopilotGhostText`). Si añades código de IA,
-  mantenlo dentro de esos módulos o, en Rust, detrás de la característica `ai`. El CI comprueba que el paquete
-  portable no lo contenga.
-- **Sin telemetría ni envío oculto de datos.** Nada sale del equipo sin que la persona lo configure.
-- **Sin secretos en el repositorio.** Las claves de API y los tokens nunca van en el código, en los tests ni en los
-  commits. Los valores de Supabase del cliente son públicos; la clave `service_role` jamás debe usarse aquí.
-- **Dependencias:** añade solo las necesarias y justifícalas en el pull request. Se auditan con `pnpm audit` y
+- **Interface text in both languages.** Every visible string is added in Spanish **and** English in
+  `src/i18n/translations.ts`. Do not hard-code text in components. Code, comments, tests, commit messages and
+  documentation are written in English.
+- **Security first.** Changes to the `.docx` reader, file paths, the HTML sanitizer, MCP command validation or the Tauri
+  configuration (capabilities and CSP) need tests and are reviewed more carefully. Do not widen permissions or
+  capabilities without justifying it in the pull request.
+- **The portable edition contains no AI.** AI and MCP code is replaced by an inert module when building the portable
+  edition (`vite.config.ts`, the `useAiMcpStore`, `AiMcpPanel` and `CopilotGhostText` modules). If you add AI code, keep
+  it inside those modules or, in Rust, behind the `ai` feature. CI checks that the portable bundle does not contain it.
+- **No telemetry or hidden data sending.** Nothing leaves the machine unless the user configures it.
+- **No secrets in the repository.** API keys and tokens never go in code, tests or commits. The client's Supabase
+  values are public; the `service_role` key must never be used here.
+- **Dependencies:** add only what is needed and justify it in the pull request. They are audited with `pnpm audit` and
   `cargo audit`.
-- **Archivos de prueba:** los documentos de ejemplo no deben contener información personal ni material con derechos
-  de terceros.
+- **Test files:** sample documents must not contain personal information or third-party copyrighted material.
 
-## Licencia de las contribuciones
+## License of contributions
 
-Looma Docs se publica bajo la [Licencia Apache 2.0](LICENSE). Como establece la sección 5 de esa licencia, **toda
-contribución que envíes para incluirla en el proyecto se licencia bajo los mismos términos de Apache 2.0**, sin
-condiciones adicionales, salvo que indiques lo contrario por escrito.
+Looma Docs is released under the [Apache License 2.0](LICENSE). As section 5 of that license states, **any contribution
+you intentionally submit for inclusion in the project is licensed under the same Apache 2.0 terms**, with no additional
+conditions, unless you explicitly state otherwise in writing.
 
-Al contribuir declaras que eres autor o autora de la contribución, o que tienes derecho a enviarla bajo esa licencia.
-Conservas la titularidad de lo que escribes. No envíes código de terceros ni con otra licencia incompatible sin
-avisarlo en el pull request.
+By contributing you declare that you are the author of the contribution, or that you have the right to submit it under
+that license. You keep the copyright of what you write. Do not submit third-party code, or code under an incompatible
+license, without flagging it in the pull request.
 
-La licencia no concede permiso para usar las marcas Looma, Looma One y Looma Docs (ver [NOTICE](NOTICE)).
+The license does not grant permission to use the Looma, Looma One and Looma Docs trademarks (see [NOTICE](NOTICE)).
 
-## Revisión
+## Review
 
-Quienes mantienen el proyecto revisan los pull requests en cuanto pueden. Pueden pedir cambios, proponer otro
-enfoque o rechazar una contribución que no encaje con la dirección del proyecto. Esa decisión no es personal: nos
-interesa mantener Looma Docs pequeño, rápido y seguro.
+The maintainers review pull requests as soon as they can. They may ask for changes, suggest another approach or decline
+a contribution that does not fit the direction of the project. That decision is not personal: we want to keep Looma Docs
+small, fast and secure.
 
-## ¿Dudas?
+## Questions?
 
-Abre un issue con tu pregunta o escribe desde [getlooma.one/contact](https://getlooma.one/contact).
+Open an issue with your question or write from [getlooma.one/contact](https://getlooma.one/contact).
