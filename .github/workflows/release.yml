@@ -82,9 +82,33 @@ jobs:
           echo "stable=${STABLE}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
+  # The three builds run in parallel. If each one created the release (and its tag) itself, they would race and
+  # the losers would fail with "Published releases must have a valid tag". So it is created ONCE, here.
+  release:
+    name: "2b · Create the release"
+    needs: prepare
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create the release if it does not exist
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          RELEASE_NAME: ${{ needs.prepare.outputs.name }}
+          PRERELEASE: ${{ needs.prepare.outputs.prerelease }}
+        run: |
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release $TAG already exists."
+            exit 0
+          fi
+          FLAGS=()
+          [[ "$PRERELEASE" == "true" ]] && FLAGS+=(--prerelease)
+          gh release create "$TAG" --repo "$REPO" --target "$GITHUB_SHA" --title "$RELEASE_NAME" \
+            --notes "Building the installers… the release notes are added when every file is uploaded." "${FLAGS[@]}"
+
   build:
     name: "3 · Build · ${{ matrix.label }}"
-    needs: [prepare, tests]
+    needs: [prepare, tests, release]
     strategy:
       fail-fast: false
       matrix:
