@@ -21,6 +21,7 @@ pub struct SystemPrinter {
     pub status: String,
 }
 
+#[cfg(target_os = "windows")]
 #[derive(Debug, Deserialize)]
 struct WinPrinterRaw {
     #[serde(rename = "Name")]
@@ -39,6 +40,7 @@ struct WinPrinterRaw {
     ext_status: Option<u32>,
 }
 
+#[cfg(target_os = "windows")]
 fn is_virtual_printer(name: &str, driver: &str, port: &str) -> bool {
     let joined = format!("{} {} {}", name, driver, port).to_ascii_lowercase();
     joined.contains("microsoft print to pdf")
