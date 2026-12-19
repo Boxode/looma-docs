@@ -1,0 +1,35 @@
+#[cfg(feature = "ai")]
+pub mod ai_agent;
+pub mod account;
+pub mod analytics;
+pub mod engine;
+pub mod fonts;
+pub mod fs;
+#[cfg(feature = "ai")]
+pub mod local_ai;
+#[cfg(feature = "ai")]
+pub mod mcp;
+#[cfg(feature = "ai")]
+pub mod mcp_client;
+pub mod paths;
+pub mod printer;
+pub mod session;
+pub mod spell_suggest;
+pub mod spellcheck;
+pub mod window;
+
+#[cfg(feature = "ai")]
+pub use ai_agent::{ai_chat_step, ai_list_models, ai_test_provider};
+pub use account::*;
+pub use analytics::*;
+pub use engine::*;
+pub use fonts::*;
+pub use fs::*;
+#[cfg(feature = "ai")]
+pub use local_ai::*;
+#[cfg(feature = "ai")]
+pub use mcp::*;
+pub use printer::*;
+pub use session::*;
+pub use spellcheck::*;
+pub use window::*;

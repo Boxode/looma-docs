@@ -1,0 +1,90 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Looma Docs",
+  "version": "0.1.0",
+  "identifier": "com.looma.docs",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5173",
+    "beforeDevCommand": "pnpm run dev",
+    "beforeBuildCommand": "pnpm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "label": "main",
+        "title": "Looma Docs",
+        "width": 400,
+        "height": 230,
+        "minWidth": 400,
+        "minHeight": 230,
+        "center": true,
+        "resizable": false,
+        "fullscreen": false,
+        "decorations": false
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: asset: http://asset.localhost; font-src 'self' data:; connect-src 'self' ipc: http://ipc.localhost https: http://127.0.0.1:* http://localhost:*; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all",
+    "publisher": "Looma",
+    "copyright": "© 2026 Looma. Todos los derechos reservados.",
+    "license": "Proprietary",
+    "licenseFile": "installer/LICENSE.rtf",
+    "category": "Productivity",
+    "shortDescription": "Procesador de textos de escritorio de alto rendimiento impulsado por Rust.",
+    "longDescription": "Looma Docs es un procesador de textos profesional, rápido y offline con motor nativo en Rust, fidelidad OOXML (.docx), revisión ortográfica y gramatical, e IA/MCP integrada.",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "fileAssociations": [
+      {
+        "ext": ["docx"],
+        "name": "Documento de Looma Docs",
+        "description": "Documento compatible con Microsoft Word (.docx)",
+        "role": "Editor"
+      },
+      {
+        "ext": ["looma"],
+        "name": "Documento Nativo de Looma",
+        "description": "Documento nativo de Looma Docs (.looma)",
+        "role": "Editor"
+      }
+    ],
+    "macOS": {
+      "minimumSystemVersion": "13.3",
+      "signingIdentity": "-"
+    },
+    "windows": {
+      "webviewInstallMode": {
+        "type": "downloadBootstrapper"
+      },
+      "nsis": {
+        "installerIcon": "icons/icon.ico",
+        "uninstallerIcon": "icons/icon.ico",
+        "headerImage": "installer/nsis-header.bmp",
+        "uninstallerHeaderImage": "installer/nsis-header.bmp",
+        "sidebarImage": "installer/nsis-sidebar.bmp",
+        "installerHooks": "installer/hooks.nsh",
+        "installMode": "both",
+        "languages": ["Spanish", "English"],
+        "displayLanguageSelector": true,
+        "compression": "lzma",
+        "startMenuFolder": "Looma"
+      },
+      "wix": {
+        "language": ["es-ES", "en-US"],
+        "bannerPath": "installer/wix-banner.bmp",
+        "dialogImagePath": "installer/wix-dialog.bmp"
+      }
+    }
+  }
+}
