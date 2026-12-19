@@ -1,0 +1,235 @@
+/* GENERADO: remapea los colores del diseño anterior (pizarra/blanco) de diálogos y menús emergentes a los tokens actuales. */
+
+.looma-dialog [class~="bg-sky-50/40"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-sky-50/40"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-slate-50/60"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-slate-50/60"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-white"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-white"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-sky-50/70"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-sky-50/70"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-slate-50"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-slate-50"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-slate-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-slate-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-sky-50/80"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-sky-50/80"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-sky-50/90"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-sky-50/90"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-white/95"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-white/95"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-slate-100/90"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-slate-100/90"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-slate-50/70"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-slate-50/70"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-sky-50"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-sky-50"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-sky-50/30"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-sky-50/30"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-sky-50/60"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-sky-50/60"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-blue-50"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-blue-50"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-blue-50/40"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-blue-50/40"]:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  background-color: var(--looma-surface);
+}
+.looma-dialog [class~="bg-sky-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-sky-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-blue-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-blue-100"]:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  background-color: var(--looma-accent-soft);
+  color: var(--looma-accent);
+}
+.looma-dialog [class~="bg-slate-200/75"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-slate-200/75"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-slate-200"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-slate-200"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-slate-300"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-slate-300"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-slate-200/70"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-slate-200/70"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="bg-neutral-200"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="bg-neutral-200"]:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  background-color: var(--looma-surface-elevated);
+}
+.looma-dialog [class~="border-white/15"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-white/15"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-slate-200"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-slate-200"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-slate-200/80"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-slate-200/80"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-white/25"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-white/25"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-slate-200/90"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-slate-200/90"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-slate-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-slate-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-white"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-white"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-sky-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-sky-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-neutral-200"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-neutral-200"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-slate-200/70"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-slate-200/70"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-neutral-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-neutral-100"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-neutral-200/60"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-neutral-200/60"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-white/10"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-white/10"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-white/20"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-white/20"]:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  border-color: var(--looma-hairline);
+}
+.looma-dialog [class~="border-slate-300/80"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-slate-300/80"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-slate-300/60"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-slate-300/60"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-slate-300"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-slate-300"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-neutral-300"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-neutral-300"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-slate-400"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-slate-400"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-neutral-300/80"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-neutral-300/80"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="border-neutral-400"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-neutral-400"]:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  border-color: var(--looma-hairline-strong);
+}
+.looma-dialog [class~="border-blue-300"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="border-blue-300"]:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  border-color: var(--looma-accent-border);
+}
+.looma-dialog [class~="text-slate-900"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-slate-900"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-slate-800"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-slate-800"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-slate-700"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-slate-700"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-neutral-700"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-neutral-700"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-neutral-800"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-neutral-800"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-neutral-900"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-neutral-900"]:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: var(--looma-text);
+}
+.looma-dialog [class~="text-slate-600"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-slate-600"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-neutral-600"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-neutral-600"]:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: var(--looma-muted-strong);
+}
+.looma-dialog [class~="text-slate-300"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-slate-300"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-slate-500"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-slate-500"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-slate-400"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-slate-400"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-slate-300/50"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-slate-300/50"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-neutral-500"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-neutral-500"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="text-neutral-400"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-neutral-400"]:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: var(--looma-muted);
+}
+.looma-dialog [class~="text-office-blue"]:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="text-office-blue"]:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: var(--looma-accent);
+}
+.looma-dialog [class~="hover:bg-sky-50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-sky-50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-slate-100"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-slate-100"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-sky-50/50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-sky-50/50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-slate-200/70"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-slate-200/70"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-slate-200"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-slate-200"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-slate-200/60"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-slate-200/60"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-sky-50/40"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-sky-50/40"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-neutral-100"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-neutral-100"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-slate-50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-slate-50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-slate-200/50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-slate-200/50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-neutral-200/70"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-neutral-200/70"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-neutral-200"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-neutral-200"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-blue-50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-blue-50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-neutral-50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-neutral-50"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:bg-white/10"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-white/10"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  background-color: var(--looma-surface-hover);
+}
+.looma-dialog [class~="hover:bg-slate-300"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:bg-slate-300"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  background-color: var(--looma-surface-hover);
+}
+.looma-dialog [class~="hover:text-neutral-900"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:text-neutral-900"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:text-slate-900"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:text-slate-900"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:text-slate-800"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:text-slate-800"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:text-neutral-700"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:text-neutral-700"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: var(--looma-text);
+}
+.looma-dialog [class~="hover:border-slate-300"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:border-slate-300"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:border-slate-400"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:border-slate-400"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:border-neutral-400"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:border-neutral-400"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.looma-dialog [class~="hover:border-office-blue"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *),
+.animate-dropdown [class~="hover:border-office-blue"]:hover:not(.looma-paper-preview):not(.looma-paper-preview *) {
+  border-color: var(--looma-accent-border);
+}
+.looma-dialog [class*="divide-slate"] > :not([hidden]) ~ :not([hidden]),
+.animate-dropdown [class*="divide-slate"] > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--looma-hairline);
+}
+
+/* Geometría: marcos rectos, controles de 2px (política de cero burbujas) */
+.looma-dialog [class*="rounded"]:not([class*="rounded-full"]):not(.looma-paper-preview),
+.animate-dropdown [class*="rounded"]:not([class*="rounded-full"]):not(.looma-paper-preview) {
+  border-radius: var(--looma-radius-hair) !important;
+}
+.looma-dialog [class*="shadow-"]:not(.looma-paper-preview) {
+  box-shadow: none !important;
+}
+
+/* Botón primario: luz emitida del sistema (sin degradado de la versión anterior) */
+.looma-dialog .looma-docs-gradient,
+.animate-dropdown .looma-docs-gradient {
+  background: var(--looma-accent-soft) !important;
+  border: 1px solid var(--looma-accent-border) !important;
+  color: var(--looma-accent) !important;
+  font-family: var(--looma-font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: none !important;
+}
+.looma-dialog .looma-docs-gradient:hover,
+.animate-dropdown .looma-docs-gradient:hover {
+  background: var(--looma-surface-active) !important;
+  filter: brightness(1.15);
+}
+.looma-dialog :is(button, input, select, textarea):focus-visible {
+  outline: 1px solid var(--looma-accent);
+  outline-offset: 1px;
+}

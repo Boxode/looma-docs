@@ -1,0 +1,767 @@
+@import "tailwindcss";
+@import "./styles/fonts.css";
+@import "./styles/tokens.css";
+@import "./styles/dialogs.css";
+
+@theme inline {
+  /* Tipografía Oficial Looma */
+  --font-sans: var(--looma-font-sans);
+  --font-serif: var(--looma-font-serif);
+  --font-mono: var(--looma-font-mono);
+
+  /* Paleta Arquitectónica Looma Docs */
+  --color-looma-bg: var(--looma-bg);
+  --color-looma-desk: var(--looma-bg-desk);
+  --color-looma-chrome: var(--looma-chrome);
+  --color-looma-rail: var(--looma-rail);
+  --color-looma-surface: var(--looma-surface);
+  --color-looma-elevated: var(--looma-surface-elevated);
+  --color-looma-text: var(--looma-text);
+  --color-looma-muted: var(--looma-muted);
+  --color-looma-muted-strong: var(--looma-muted-strong);
+  --color-looma-accent: var(--looma-accent);
+  --color-looma-star: var(--looma-star);
+  --color-looma-void: #05060a;
+  --color-looma-void-elevated: #0a0c12;
+  --color-looma-docs-start: #2f6bff;
+  --color-looma-docs-end: #22d3ee;
+
+  /* Alias de transición (@deprecated: se eliminan al completar Fases 2–5) */
+  --color-office-blue: var(--looma-accent);
+  --color-office-darkBlue: #1d4ed8;
+  --color-office-dark-blue: #1d4ed8;
+  --color-office-lightBlue: var(--looma-accent-soft);
+  --color-office-light-blue: var(--looma-accent-soft);
+  --color-office-ribbonBg: var(--looma-surface);
+  --color-office-ribbon-bg: var(--looma-surface);
+  --color-office-ribbonBorder: var(--looma-hairline);
+  --color-office-ribbon-border: var(--looma-hairline);
+  --color-office-hover: var(--looma-surface-hover);
+  --color-office-active: var(--looma-surface-active);
+  --color-office-workspace: var(--looma-bg-desk);
+  --color-office-border: var(--looma-hairline-strong);
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    background-color: var(--looma-bg);
+    color: var(--looma-text);
+    font-family: var(--looma-font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    font-family: var(--looma-font-sans);
+    user-select: none;
+    -webkit-user-select: none;
+    background-color: var(--looma-bg);
+    color: var(--looma-text);
+  }
+
+  ::selection {
+    background: rgba(255, 244, 224, 0.22);
+    color: var(--looma-star);
+  }
+
+  :focus-visible {
+    outline: 1.5px solid var(--looma-accent);
+    outline-offset: 2px;
+    border-radius: 0px;
+  }
+}
+
+/* ==========================================================================
+   PRIMITIVAS ARQUITECTÓNICAS LOOMA (SWISS EDITORIAL × TACTILE INSTRUMENT)
+   ========================================================================== */
+
+/* Retícula técnica de plano de 64px (firma visual de looma-one-website) */
+.looma-drafting-grid {
+  background-image:
+    linear-gradient(to right, var(--looma-grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--looma-grid-line) 1px, transparent 1px);
+  background-size: 64px 64px;
+}
+
+/* Botón primario estilo tecla mecánica AI Star (#FFF4E0) */
+.looma-keycap-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: var(--looma-radius-key);
+  border: 1px solid var(--looma-star);
+  background-color: var(--looma-star);
+  color: var(--looma-star-ink);
+  font-family: var(--looma-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: 2px 2px 0px var(--looma-star-shadow);
+  transition:
+    transform var(--looma-duration-snap) var(--looma-ease-cosmic),
+    box-shadow var(--looma-duration-snap) var(--looma-ease-cosmic),
+    filter var(--looma-duration-snap) ease;
+  cursor: pointer;
+}
+
+.looma-keycap-primary:hover {
+  transform: translate(-1px, -1px);
+  box-shadow: 3px 3px 0px var(--looma-star-shadow);
+}
+
+.looma-keycap-primary:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0px var(--looma-star-shadow);
+}
+
+/* Botón secundario arquitectónico con borde 1px sin redondeo burbuja */
+.looma-keycap-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.375rem;
+  border-radius: var(--looma-radius-hair);
+  border: 1px solid var(--looma-hairline-strong);
+  background-color: var(--looma-surface);
+  color: var(--looma-text);
+  font-family: var(--looma-font-mono);
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  transition:
+    border-color var(--looma-duration-snap) ease,
+    background-color var(--looma-duration-snap) ease,
+    color var(--looma-duration-snap) ease;
+  cursor: pointer;
+}
+
+.looma-keycap-secondary:hover {
+  border-color: var(--looma-accent);
+  background-color: var(--looma-surface-elevated);
+  color: var(--looma-accent);
+}
+
+/* Telemetría y etiquetas monoespaciadas */
+.looma-telemetry {
+  font-family: var(--looma-font-mono);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Indicador vivo ("beacon") del estado de autoguardado / sistema */
+@keyframes looma-beacon-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+  }
+}
+
+.looma-beacon {
+  animation: looma-beacon-pulse 2.2s ease-out infinite;
+}
+
+/* Firma luminosa de acento Docs */
+.looma-docs-gradient {
+  background: linear-gradient(135deg, #2f6bff 0%, #0ea5e9 55%, #22d3ee 100%);
+}
+
+.looma-star-glow {
+  box-shadow: 0 0 24px -4px rgba(255, 244, 224, 0.25);
+}
+
+/* ==========================================================================
+   MESAS DE TRABAJO ARQUITECTÓNICAS (RETÍCULA TÉCNICA DE 64PX)
+   ========================================================================== */
+
+/* 1. Obsidiana Looma (Predeterminado): vacío #07080B + retícula técnica sutil */
+.looma-desk-cosmic {
+  background-color: #07080b;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(34, 211, 238, 0.06), transparent 52%),
+    linear-gradient(to right, rgba(237, 239, 245, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(237, 239, 245, 0.045) 1px, transparent 1px);
+  background-size: 100% 100%, 64px 64px, 64px 64px;
+}
+
+/* 2. Estelar ("ivory"): Firma editorial cálida Looma (Marfil Atelier + aura estelar/zafiro) */
+.looma-desk-ivory {
+  background-color: #ece7dd;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 244, 224, 0.7), transparent 48%),
+    radial-gradient(circle at 82% 10%, rgba(47, 107, 255, 0.045), transparent 42%),
+    linear-gradient(to right, rgba(17, 22, 43, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(17, 22, 43, 0.055) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+}
+
+/* 3. Pizarra Técnica ("graphite"): tono carbón frío */
+.looma-desk-graphite {
+  background-color: #191d27;
+  background-image:
+    linear-gradient(to right, rgba(237, 239, 245, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(237, 239, 245, 0.055) 1px, transparent 1px);
+  background-size: 64px 64px, 64px 64px;
+}
+
+/* 4. Constelación ("luminous"): Plano Técnico Azul Zafiro Cósmico + retícula celeste */
+.looma-desk-luminous {
+  background-color: #08152c;
+  background-image:
+    radial-gradient(ellipse at 50% 0%, rgba(47, 107, 255, 0.22), transparent 54%),
+    radial-gradient(circle at 80% 85%, rgba(34, 211, 238, 0.09), transparent 45%),
+    linear-gradient(to right, rgba(56, 189, 248, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 189, 248, 0.085) 1px, transparent 1px);
+  background-size: 100% 100%, 100% 100%, 64px 64px, 64px 64px;
+}
+
+/* Ocultar el menú contextual chino interno de canvas-editor (reemplazado por EditorContextMenu) */
+.ce-contextmenu-container {
+  display: none !important;
+}
+
+/* ==========================================================================
+   LIENZO DE HOJAS (ESQUINAS 100% RECTAS + MARCO DE PRECISIÓN 1PX)
+   ========================================================================== */
+.canvas-editor-container .ce-page-container > canvas {
+  border-radius: 0px !important;
+  box-shadow:
+    0 0 0 1px rgba(15, 23, 42, 0.14),
+    0 20px 50px -24px rgba(0, 0, 0, 0.45);
+}
+
+.canvas-editor-container .ce-page-container > canvas:last-of-type {
+  margin-bottom: 0 !important;
+}
+
+[data-looma-theme="cosmic"] .canvas-editor-container .ce-page-container > canvas {
+  box-shadow:
+    0 0 0 1px rgba(237, 239, 245, 0.18),
+    0 28px 72px -24px rgba(0, 0, 0, 0.92);
+}
+
+[data-looma-theme="graphite"] .canvas-editor-container .ce-page-container > canvas {
+  box-shadow:
+    0 0 0 1px rgba(237, 239, 245, 0.16),
+    0 24px 60px -24px rgba(0, 0, 0, 0.72);
+}
+
+[data-looma-theme="luminous"] .canvas-editor-container .ce-page-container > canvas {
+  box-shadow:
+    0 0 0 1px rgba(56, 189, 248, 0.32),
+    0 28px 72px -20px rgba(2, 8, 23, 0.88);
+}
+
+[data-looma-theme="ivory"] .canvas-editor-container .ce-page-container > canvas {
+  box-shadow:
+    0 0 0 1px rgba(17, 19, 24, 0.16),
+    0 18px 42px -26px rgba(17, 19, 24, 0.28);
+}
+
+[data-looma-theme="cosmic"] .looma-dark-page canvas {
+  filter: invert(0.935) hue-rotate(180deg);
+}
+
+[data-looma-theme="cosmic"] .canvas-editor-container.looma-dark-page .ce-page-container > canvas {
+  box-shadow: 0 0 0 1px rgba(237, 239, 245, 0.24);
+}
+
+/* ==========================================================================
+   ADAPTACIÓN DE INTERFAZ POR TEMA (CAPA DE TRANSICIÓN PARA FASES 2–5)
+   ========================================================================== */
+[data-looma-theme="cosmic"] .looma-ribbon-shell {
+  background-color: var(--looma-chrome) !important;
+  border-color: var(--looma-hairline) !important;
+}
+[data-looma-theme="cosmic"] .looma-ribbon-tabs {
+  background-color: var(--looma-bg) !important;
+  border-color: var(--looma-hairline) !important;
+  color: var(--looma-muted-strong) !important;
+}
+[data-looma-theme="cosmic"] .looma-ribbon-commands {
+  background-color: var(--looma-chrome) !important;
+  color: var(--looma-text) !important;
+  box-shadow: none !important;
+}
+
+[data-looma-theme="graphite"] .looma-ribbon-shell {
+  background-color: var(--looma-chrome) !important;
+  border-color: var(--looma-hairline) !important;
+}
+[data-looma-theme="graphite"] .looma-ribbon-tabs {
+  background-color: var(--looma-bg) !important;
+  border-color: var(--looma-hairline) !important;
+  color: var(--looma-muted-strong) !important;
+}
+[data-looma-theme="graphite"] .looma-ribbon-commands {
+  background-color: var(--looma-chrome) !important;
+  color: var(--looma-text) !important;
+}
+
+[data-looma-theme="ivory"] .looma-ribbon-shell {
+  background-color: var(--looma-chrome) !important;
+  border-color: var(--looma-hairline) !important;
+}
+[data-looma-theme="ivory"] .looma-ribbon-tabs {
+  background-color: #efe9de !important;
+  border-color: var(--looma-hairline) !important;
+}
+[data-looma-theme="ivory"] .looma-ribbon-commands {
+  background-color: #faf8f4 !important;
+  color: var(--looma-text) !important;
+}
+
+[data-looma-theme="luminous"] .looma-ribbon-shell {
+  background-color: #071429 !important;
+  border-color: rgba(125, 211, 252, 0.16) !important;
+}
+[data-looma-theme="luminous"] .looma-ribbon-tabs {
+  background-color: #061124 !important;
+  border-color: rgba(125, 211, 252, 0.14) !important;
+  color: #b8d4f4 !important;
+}
+[data-looma-theme="luminous"] .looma-ribbon-commands {
+  background-color: #0b1d3b !important;
+  color: #ebf4ff !important;
+}
+
+/* Adaptación de superficies internas para Constelación (Azul Zafiro Cósmico) */
+[data-looma-theme="luminous"] .looma-theme-surface {
+  background-color: #091833;
+  color: #ebf4ff;
+}
+[data-looma-theme="luminous"] .looma-theme-surface.looma-backstage-main {
+  background-color: #08152c;
+}
+[data-looma-theme="luminous"] .looma-theme-surface :is(.bg-white, .bg-white\/98, .bg-white\/90, .bg-white\/80, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-50\/60, .bg-slate-100, .bg-sky-50\/40, .bg-sky-50\/70, .bg-sky-50\/90, .bg-office-ribbonBg):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  background-color: #0e2448 !important;
+  color: #ebf4ff;
+}
+[data-looma-theme="luminous"] .looma-theme-surface :is(.bg-slate-200\/75, .bg-slate-200\/60, .bg-neutral-200\/60) {
+  background-color: #061124 !important;
+}
+[data-looma-theme="luminous"] .looma-theme-surface :is(.text-neutral-900, .text-neutral-800, .text-neutral-700, .text-slate-900, .text-slate-800, .text-slate-700):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: #ebf4ff !important;
+}
+[data-looma-theme="luminous"] .looma-theme-surface :is(.text-neutral-600, .text-neutral-500, .text-neutral-400, .text-slate-600, .text-slate-500, .text-slate-400):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: #93b8e2 !important;
+}
+[data-looma-theme="luminous"] .looma-theme-surface :is(.border-neutral-300, .border-neutral-300\/80, .border-neutral-200, .border-neutral-100, .border-slate-300, .border-slate-300\/80, .border-slate-200, .border-slate-200\/90, .border-slate-200\/80, .border-slate-100, .border-office-border):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  border-color: rgba(125, 211, 252, 0.18) !important;
+}
+[data-looma-theme="luminous"] .looma-theme-surface :is(button, div[role="button"]):hover:is(.hover\:bg-neutral-200\/70, .hover\:bg-neutral-100, .hover\:bg-slate-100, .hover\:bg-slate-200\/60, .hover\:bg-blue-50, .hover\:bg-sky-50, .hover\:bg-sky-50\/70, .hover\:bg-sky-50\/50, .hover\:bg-sky-50\/40) {
+  background-color: rgba(56, 189, 248, 0.16) !important;
+}
+[data-looma-theme="luminous"] .looma-theme-surface :is(input, select, textarea) {
+  background-color: #061124 !important;
+  color: #ebf4ff !important;
+  border-color: rgba(125, 211, 252, 0.28) !important;
+}
+
+/* Adaptación automática de superficies internas (.looma-theme-surface) en Oscuro y Grafito */
+[data-looma-theme="cosmic"] .looma-theme-surface {
+  background-color: var(--looma-rail);
+  color: var(--looma-text);
+}
+[data-looma-theme="cosmic"] .looma-theme-surface.looma-backstage-main {
+  background-color: var(--looma-bg);
+}
+[data-looma-theme="cosmic"] .looma-theme-surface :is(.bg-white, .bg-white\/98, .bg-white\/90, .bg-white\/80, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-50\/60, .bg-slate-100, .bg-sky-50\/40, .bg-sky-50\/70, .bg-sky-50\/90, .bg-office-ribbonBg):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  background-color: var(--looma-surface) !important;
+  color: var(--looma-text);
+}
+[data-looma-theme="cosmic"] .looma-theme-surface :is(.bg-slate-200\/75, .bg-slate-200\/60, .bg-neutral-200\/60) {
+  background-color: var(--looma-bg) !important;
+}
+[data-looma-theme="cosmic"] .looma-theme-surface :is(.text-neutral-900, .text-neutral-800, .text-neutral-700, .text-slate-900, .text-slate-800, .text-slate-700):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: var(--looma-text) !important;
+}
+[data-looma-theme="cosmic"] .looma-theme-surface :is(.text-neutral-600, .text-neutral-500, .text-neutral-400, .text-slate-600, .text-slate-500, .text-slate-400):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: var(--looma-muted) !important;
+}
+[data-looma-theme="cosmic"] .looma-theme-surface :is(.border-neutral-300, .border-neutral-300\/80, .border-neutral-200, .border-neutral-100, .border-slate-300, .border-slate-300\/80, .border-slate-200, .border-slate-200\/90, .border-slate-200\/80, .border-slate-100, .border-office-border):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  border-color: var(--looma-hairline) !important;
+}
+[data-looma-theme="cosmic"] .looma-theme-surface :is(button, div[role="button"]):hover:is(.hover\:bg-neutral-200\/70, .hover\:bg-neutral-100, .hover\:bg-slate-100, .hover\:bg-slate-200\/60, .hover\:bg-blue-50, .hover\:bg-sky-50, .hover\:bg-sky-50\/70, .hover\:bg-sky-50\/50, .hover\:bg-sky-50\/40) {
+  background-color: rgba(34, 211, 238, 0.1) !important;
+}
+[data-looma-theme="cosmic"] .looma-theme-surface :is(input, select, textarea) {
+  background-color: var(--looma-bg) !important;
+  color: var(--looma-text) !important;
+  border-color: var(--looma-hairline-strong) !important;
+}
+
+[data-looma-theme="graphite"] .looma-theme-surface {
+  background-color: var(--looma-rail);
+  color: var(--looma-text);
+}
+[data-looma-theme="graphite"] .looma-theme-surface.looma-backstage-main {
+  background-color: var(--looma-bg);
+}
+[data-looma-theme="graphite"] .looma-theme-surface :is(.bg-white, .bg-white\/98, .bg-white\/90, .bg-white\/80, .bg-neutral-50, .bg-neutral-100, .bg-slate-50, .bg-slate-50\/60, .bg-slate-100, .bg-sky-50\/40, .bg-sky-50\/70, .bg-sky-50\/90, .bg-office-ribbonBg):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  background-color: var(--looma-surface) !important;
+  color: var(--looma-text);
+}
+[data-looma-theme="graphite"] .looma-theme-surface :is(.bg-slate-200\/75, .bg-slate-200\/60, .bg-neutral-200\/60) {
+  background-color: var(--looma-bg) !important;
+}
+[data-looma-theme="graphite"] .looma-theme-surface :is(.text-neutral-900, .text-neutral-800, .text-neutral-700, .text-slate-900, .text-slate-800, .text-slate-700):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: var(--looma-text) !important;
+}
+[data-looma-theme="graphite"] .looma-theme-surface :is(.text-neutral-600, .text-neutral-500, .text-neutral-400, .text-slate-600, .text-slate-500, .text-slate-400):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  color: var(--looma-muted) !important;
+}
+[data-looma-theme="graphite"] .looma-theme-surface :is(.border-neutral-300, .border-neutral-300\/80, .border-neutral-200, .border-neutral-100, .border-slate-300, .border-slate-300\/80, .border-slate-200, .border-slate-200\/90, .border-slate-200\/80, .border-slate-100, .border-office-border):not(.looma-paper-preview):not(.looma-paper-preview *) {
+  border-color: var(--looma-hairline) !important;
+}
+[data-looma-theme="graphite"] .looma-theme-surface :is(button, div[role="button"]):hover:is(.hover\:bg-neutral-200\/70, .hover\:bg-neutral-100, .hover\:bg-slate-100, .hover\:bg-slate-200\/60, .hover\:bg-blue-50, .hover\:bg-sky-50, .hover\:bg-sky-50\/70, .hover\:bg-sky-50\/50, .hover\:bg-sky-50\/40) {
+  background-color: rgba(34, 211, 238, 0.12) !important;
+}
+[data-looma-theme="graphite"] .looma-theme-surface :is(input, select, textarea) {
+  background-color: var(--looma-bg) !important;
+  color: var(--looma-text) !important;
+  border-color: var(--looma-hairline-strong) !important;
+}
+
+/* ==========================================================================
+   SOPORTE NATIVO VENTANA SIN MARCO (TAURI V2) & SCROLLBARS AFILADOS
+   ========================================================================== */
+.titlebar-drag-region {
+  -webkit-app-region: drag;
+}
+
+.titlebar-no-drag {
+  -webkit-app-region: no-drag;
+}
+
+/* Scrollbars técnicos rectos (0px de radio, sin píldoras) */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--looma-hairline-strong);
+  border-radius: 0px;
+  border: 2px solid transparent;
+  background-clip: padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--looma-muted);
+  background-clip: padding-box;
+}
+
+/* ==========================================================================
+   SISTEMA UNIFICADO DE ICONOS LOOMA DOCS
+   ========================================================================== */
+.looma-ribbon-commands .looma-icon,
+.looma-icon {
+  color: var(--looma-muted-strong);
+  transition: color 130ms var(--looma-ease-soft);
+}
+
+button:hover > .looma-icon,
+button:hover .looma-icon {
+  color: var(--looma-accent);
+}
+
+.looma-icon-active,
+button[data-active="true"] .looma-icon {
+  color: var(--looma-accent) !important;
+}
+
+/* ==========================================================================
+   ANIMACIONES LOOMA MOTION (MECÁNICAS Y PRECISAS)
+   ========================================================================== */
+@keyframes backstageEnter {
+  0% {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes backstageSectionEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ribbonTabEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* Salidas (fade out) */
+@keyframes fadeOutDown {
+  from { opacity: 1; transform: translateY(0); }
+  to { opacity: 0; transform: translateY(4px); }
+}
+@keyframes fadeOutPlain {
+  from { opacity: 1; }
+  to { opacity: 0; }
+}
+@keyframes backstageExit {
+  from { opacity: 1; transform: translateX(0); }
+  to { opacity: 0; transform: translateX(-6px); }
+}
+
+@keyframes menuDropdownEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes modalEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes panelSlideLeft {
+  0% {
+    opacity: 0;
+    transform: translateX(-10px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes backdropFadeIn {
+  0% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+@keyframes toastSlideUp {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-backstage {
+  animation: backstageEnter 200ms var(--looma-ease-cosmic) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-backstage-section {
+  animation: backstageSectionEnter 150ms var(--looma-ease-cosmic) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-ribbon-tab {
+  animation: ribbonTabEnter 190ms var(--looma-ease-cosmic);
+}
+.animate-backstage-out { display: contents; }
+.animate-backstage-out > .animate-backstage {
+  animation: backstageExit 140ms var(--looma-ease-cosmic) forwards;
+  pointer-events: none;
+}
+.animate-modal-out {
+  animation: fadeOutDown 130ms var(--looma-ease-cosmic) forwards;
+}
+.animate-backdrop-out {
+  animation: fadeOutPlain 130ms linear forwards;
+  pointer-events: none;
+}
+
+.animate-dropdown {
+  animation: menuDropdownEnter 120ms var(--looma-ease-cosmic) forwards;
+  transform-origin: top center;
+  will-change: transform, opacity;
+}
+
+.animate-modal,
+.animate-modal-panel {
+  animation: modalEnter 170ms var(--looma-ease-cosmic) forwards;
+  will-change: transform, opacity;
+}
+
+@keyframes panelSlideRight {
+  0% { opacity: 0; transform: translateX(14px); }
+  100% { opacity: 1; transform: translateX(0); }
+}
+
+@keyframes looma-scan {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(300%); }
+}
+
+.animate-panel-right {
+  animation: panelSlideRight 160ms var(--looma-ease-cosmic) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-panel-left {
+  animation: panelSlideLeft 160ms var(--looma-ease-cosmic) forwards;
+  will-change: transform, opacity;
+}
+
+.animate-backdrop,
+.animate-modal-backdrop {
+  animation: backdropFadeIn 130ms ease-out forwards;
+  will-change: opacity;
+}
+
+.animate-toast {
+  animation: toastSlideUp 180ms var(--looma-ease-cosmic) forwards;
+  will-change: transform, opacity;
+}
+
+.ribbon-button,
+.looma-ribbon-commands button {
+  transition: background-color 110ms ease, border-color 110ms ease, color 110ms ease;
+}
+
+/* ==========================================================================
+   ESTACIÓN DE INSTRUMENTOS LOOMA (.looma-instrument-deck)
+   Unifica los 11 módulos de herramientas bajo geometría suiza afilada (0–2px)
+   ========================================================================== */
+.looma-instrument-deck {
+  background-color: var(--looma-chrome);
+  color: var(--looma-text);
+}
+
+/* Eliminar esquinas redondeadas estilo Office en botones, inputs y selectores */
+.looma-instrument-deck :is(button, input, select, textarea, div[role="button"]) {
+  border-radius: var(--looma-radius-hair) !important;
+}
+
+/* Menús desplegables y popovers internos: 0px de radio + borde arquitectónico 1px */
+.looma-instrument-deck .animate-dropdown {
+  border-radius: 0px !important;
+  border: 1px solid var(--looma-hairline-strong) !important;
+  box-shadow: 0 22px 54px -14px rgba(0, 0, 0, 0.72) !important;
+}
+
+[data-looma-theme="ivory"] .looma-instrument-deck .animate-dropdown {
+  box-shadow: 0 18px 40px -14px rgba(17, 19, 24, 0.22) !important;
+}
+
+/* Divisores verticales entre grupos de herramientas */
+.looma-instrument-deck .border-r {
+  border-right-color: var(--looma-hairline) !important;
+}
+
+/* Estados activos de formato (negrita, cursiva, alineación, etc.) con luz emitida Looma */
+.looma-instrument-deck :is(button[data-active="true"], .bg-blue-100, .bg-sky-100, .bg-office-active) {
+  background-color: var(--looma-accent-soft) !important;
+  border-color: var(--looma-accent-border) !important;
+  color: var(--looma-accent) !important;
+}
+
+/* Etiquetas inferiores de sección en monoespaciado técnico (inmune a dropdowns abiertos) */
+.looma-instrument-deck .group > span:last-of-type,
+.looma-instrument-deck .group > div:not(.animate-dropdown):not([class*="absolute"]):last-of-type {
+  font-family: var(--looma-font-mono);
+  font-size: 9px;
+  letter-spacing: 0.11em;
+  text-transform: uppercase;
+  color: var(--looma-muted) !important;
+}
+
+/* Ocultar barras azules flotantes de selección de tabla de canvas-editor (comportamiento limpio estilo Word / WordCraft) */
+.ce-table-tool,
+.ce-table-tool-row,
+.ce-table-tool-col,
+.ce-table-tool-anchor,
+[class*="ce-table-tool"] {
+  display: none !important;
+  visibility: hidden !important;
+  pointer-events: none !important;
+}
+
+/* ==========================================================================
+   MODALES ARQUITECTÓNICOS LOOMA (0PX EN MARCOS, 2PX EN CONTROLES)
+   ========================================================================== */
+.animate-modal,
+.animate-modal-panel {
+  border-radius: 0px !important;
+  border: 1px solid var(--looma-hairline-strong) !important;
+  box-shadow: 0 32px 84px -20px rgba(0, 0, 0, 0.85) !important;
+}
+
+.animate-modal :is(button, input, select, textarea),
+.animate-modal-panel :is(button, input, select, textarea) {
+  border-radius: var(--looma-radius-hair) !important;
+}
+
+/* ==========================================================================
+   CENTRO DE DOCUMENTOS EDITORIAL (.looma-backstage-main)
+   Instrument Serif en titulares + tarjetas rectas 0px + controles 2px
+   ========================================================================== */
+.looma-backstage-main h1,
+.looma-backstage-main h2 {
+  font-family: var(--looma-font-serif);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+.looma-backstage-main :is(div, section, article, table) {
+  border-radius: 0px !important;
+}
+
+.looma-backstage-main :is(button, input, select, textarea) {
+  border-radius: var(--looma-radius-hair) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
