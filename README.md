@@ -64,7 +64,7 @@ Se diseñó alrededor de tres ideas:
 | Capacidad | Detalle |
 | --- | --- |
 | **Tu propia clave (BYOK)** | Google Gemini, Anthropic Claude, OpenAI, xAI Grok, o cualquier servicio compatible con la API de OpenAI (incluido Ollama). Las claves se configuran en tu equipo. |
-| **IA local** | Motor local con modelos descargables, para trabajar sin enviar texto a ningún servicio. Los requisitos de memoria dependen del modelo elegido. |
+| **IA local** | Motor local con modelos descargables, para trabajar sin enviar texto a ningún servicio. Los requisitos de memoria dependen del modelo elegido. **Por ahora solo está disponible en Windows**; en macOS y Linux usa tu propia clave o un servicio local compatible, como Ollama. |
 | **MCP** | Conecta servidores del Model Context Protocol por **HTTP** o **stdio** para dar herramientas al asistente. Los comandos se validan antes de ejecutarse. |
 | **Sin IA** | La **edición portable** se compila sin la característica `ai`: ese código no existe en el ejecutable. |
 
