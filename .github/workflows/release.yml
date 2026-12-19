@@ -143,22 +143,6 @@ jobs:
         with:
           tagName: ${{ needs.prepare.outputs.tag }}
           releaseName: ${{ needs.prepare.outputs.name }}
-          releaseBody: |
-            ## Downloads
-
-            | System | File |
-            |---|---|
-            | Windows 10/11 | `*-setup.exe` (recommended) or `*.msi` |
-            | macOS (Apple Silicon and Intel) | `*_universal.dmg` |
-            | Linux | `*.AppImage` (any distro), `*.deb` (Debian/Ubuntu) or `*.rpm` (Fedora/openSUSE) |
-            | **Portable** (no install, no AI) | `Looma-Docs-portable-*` (Windows `.zip`, Linux AppImage, macOS `.zip`) |
-
-            **macOS:** if it says the app is damaged or from an unidentified developer, right-click → Open,
-            or run `xattr -cr "/Applications/Looma Docs.app"` (the app is not signed with an Apple certificate yet).
-
-            **Linux AppImage:** `chmod +x Looma*.AppImage && ./Looma*.AppImage`
-
-            Automatic build of commit `${{ github.sha }}`.
           releaseDraft: false
           prerelease: ${{ needs.prepare.outputs.prerelease == 'true' }}
           args: ${{ matrix.args }}
@@ -283,11 +267,38 @@ jobs:
             echo "File: \`${{ steps.pack.outputs.name }}\` (no AI/MCP/API keys; data next to the program)"
           } >> "$GITHUB_STEP_SUMMARY"
 
+  # Writes the release notes (what's new, fixes, contributors, downloads) from the Conventional Commits
+  # since the previous stable release. One job does it, after every file is uploaded, so the three
+  # parallel builds never overwrite each other's text. See scripts/release-notes.mjs.
+  notes:
+    name: "5 · Write the release notes"
+    needs: [prepare, build, portable]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Generate and publish the notes
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          TAG: ${{ needs.prepare.outputs.tag }}
+          RELEASE_NAME: ${{ needs.prepare.outputs.name }}
+          STABLE: ${{ needs.prepare.outputs.stable }}
+          HEAD_SHA: ${{ github.sha }}
+        run: |
+          node scripts/release-notes.mjs > release-notes.md
+          cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
+          gh release edit "$TAG" --repo "$REPO" --title "$RELEASE_NAME" --notes-file release-notes.md
+
   # Notifies the website (Boxode/LoomaOne) so it updates its download buttons, sizes, hashes and
   # version. Only for stable releases and once ALL the files are uploaded.
   # Requires the SITE_DISPATCH_TOKEN secret (fine-grained token with Contents: read/write on LoomaOne).
   notify-site:
-    name: "5 · Notify the website of the new version"
+    name: "6 · Notify the website of the new version"
     needs: [prepare, build, portable]
     if: ${{ needs.prepare.outputs.stable == 'true' }}
     runs-on: ubuntu-latest
@@ -311,7 +322,7 @@ jobs:
 
   # Keeps only the 10 most recent pre-releases so the Releases tab does not fill up.
   cleanup:
-    name: "6 · Clean up old builds"
+    name: "7 · Clean up old builds"
     needs: [build, portable]
     if: ${{ needs.prepare.outputs.stable != 'true' }}
     runs-on: ubuntu-latest
