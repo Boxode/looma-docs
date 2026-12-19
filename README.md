@@ -271,6 +271,21 @@ portable editions, with GitHub Actions:
 
 Pushes that only change Markdown files, `docs/` or `.gitignore` do not trigger a build.
 
+### Release notes
+
+The notes of every release are written automatically from your commits by
+[`scripts/release-notes.mjs`](scripts/release-notes.mjs). They group the changes into *New features*, *Bug fixes*,
+*Security*, *Performance* and *Documentation* (build, CI, tests and refactors are folded into a collapsed *Maintenance*
+block), link every commit and pull request, credit the people who contributed (including `Co-authored-by` trailers,
+with a welcome to first-time contributors), and add the download table and a full-changelog link. Pre-release builds
+list everything since the last stable release.
+
+- **Write good commit messages: they are the changelog.** Use
+  [Conventional Commits](https://www.conventionalcommits.org/), for example `feat(editor): add section breaks` or
+  `fix(engine): keep table borders`. Add `!` (`feat!: …`) or a `BREAKING CHANGE:` footer to announce a breaking change.
+- **Add a hand-written introduction** to a release by creating `.github/release-notes/<tag>.md` (for example
+  `v0.2.0.md`) before releasing. Its text goes at the top. See [`v0.1.0.md`](.github/release-notes/v0.1.0.md).
+
 One-time requirement: in *Settings → Actions → General → Workflow permissions*, choose **Read and write permissions**.
 
 ### Code signing (optional)

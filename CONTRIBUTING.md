@@ -68,6 +68,11 @@ To try signing in you need the Looma account variables. They are explained in th
    ```
 
    Common types: `feat`, `fix`, `docs`, `test`, `refactor`, `chore`, `ci`.
+
+   Your commit messages become the release notes. `feat` and `fix` appear as *New features* and *Bug fixes*, `perf`,
+   `docs` and security fixes (`fix(security): …`) get their own sections, and the rest is listed under *Maintenance*.
+   Mark breaking changes with `!` or a `BREAKING CHANGE:` footer. Contributors, including `Co-authored-by` trailers,
+   are credited automatically.
 6. Open the pull request against `main`, explain **what** changes and **why**, and link the issue if there is one.
    Include screenshots if the interface changes.
 
