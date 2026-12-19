@@ -80,7 +80,7 @@ mod tests {
         assert!(!result.pages.is_empty(), "Expected at least 1 page");
         assert!(result.word_count > 100, "Expected >100 words");
 
-        // Verificar precisión 1:1 de hit-test y cursor en párrafo multilínea (cero desplazamiento de 5-6 letras)
+        // Verify 1:1 hit-test and cursor precision in a multi-line paragraph (zero 5-6 letter offset)
         let mut sess = session::EditorSession::default();
         let snap0 = sess.open_docx(&bytes).expect("open_docx");
         let multi_reg = snap0.layout.pages[0]
@@ -193,7 +193,7 @@ mod tests {
         });
         assert!(has_full_width_banner, "Expected table/banner to reach right margin symmetrically");
 
-        // Probar sesión interactiva: hacer clic en "Descripción corta..." y escribir sin romper estilos
+        // Test an interactive session: click "Descripción corta..." and type without breaking styles
         let mut sess = session::EditorSession::default();
         let snap0 = sess.open_docx(&bytes).expect("open_docx");
         let desc_reg = snap0.layout.pages[0]

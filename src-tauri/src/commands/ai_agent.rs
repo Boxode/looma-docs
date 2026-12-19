@@ -695,7 +695,7 @@ mod tests {
     fn anthropic_merges_tool_results_and_parses_tool_use() {
         let p = build_anthropic_payload(&provider("anthropic"), &sample_request());
         let msgs = p["messages"].as_array().unwrap();
-        assert_eq!(msgs.len(), 3, "user / assistant / user(2 resultados fusionados)");
+        assert_eq!(msgs.len(), 3, "user / assistant / user (2 merged results)");
         assert_eq!(msgs[1]["content"][0]["type"], "tool_use");
         assert_eq!(msgs[2]["content"].as_array().unwrap().len(), 2);
         assert_eq!(msgs[2]["content"][0]["tool_use_id"], "a");
@@ -714,7 +714,7 @@ mod tests {
         let contents = p["contents"].as_array().unwrap();
         assert_eq!(contents[1]["role"], "model");
         assert_eq!(contents[2]["role"], "user");
-        assert_eq!(contents[2]["parts"].as_array().unwrap().len(), 2, "respuestas de herramienta fusionadas");
+        assert_eq!(contents[2]["parts"].as_array().unwrap().len(), 2, "merged tool responses");
         let params = &p["tools"][0]["functionDeclarations"][0]["parameters"];
         assert!(params.get("additionalProperties").is_none());
         assert!(params.get("$schema").is_none());
@@ -731,7 +731,7 @@ mod tests {
         assert_eq!(p2["contents"][1]["parts"][0]["thoughtSignature"], "SIG");
     }
 
-    /// Servidor HTTP de mentira: valida que el paso de chat llega con herramientas y devuelve una llamada a herramienta.
+    /// Fake HTTP server: checks that the chat step arrives with tools and returns a tool call.
     #[test]
     fn chat_step_against_mock_openai_server() {
         let listener = TcpListener::bind("127.0.0.1:0").unwrap();
@@ -740,7 +740,7 @@ mod tests {
             let (mut stream, _) = listener.accept().unwrap();
             let mut buf = vec![0u8; 65536];
             let mut total = 0;
-            // leer cabeceras + cuerpo completo
+            // read headers + full body
             loop {
                 let n = stream.read(&mut buf[total..]).unwrap();
                 total += n;

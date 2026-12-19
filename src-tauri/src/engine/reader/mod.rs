@@ -400,8 +400,8 @@ fn parse_rels_map(
 mod header_footer_tests {
     use super::read_docx;
 
-    /// Un .docx exportado por Looma con encabezado y pie debe conservarlos al leerse
-    /// (se omite si `LOOMA_HF_DOCX` no apunta a un archivo de muestra).
+    /// A .docx exported by Looma with a header and footer must keep them when read
+    /// (skipped unless `LOOMA_HF_DOCX` points to a sample file).
     #[test]
     fn reads_exported_header_and_footer() {
         let Ok(path) = std::env::var("LOOMA_HF_DOCX") else { return };
@@ -411,8 +411,8 @@ mod header_footer_tests {
         let hdr = format!("{:?}", doc.sections.iter().map(|s| &s.header_default).collect::<Vec<_>>());
         let ftr = format!("{:?}", doc.sections.iter().map(|s| &s.footer_default).collect::<Vec<_>>());
         assert!(!sect.is_empty());
-        assert!(hdr.contains("Confidencial"), "falta el encabezado: {hdr}");
-        assert!(ftr.contains("No distribuir"), "falta el pie: {ftr}");
+        assert!(hdr.contains("Confidencial"), "missing header: {hdr}");
+        assert!(ftr.contains("No distribuir"), "missing footer: {ftr}");
     }
 }
 

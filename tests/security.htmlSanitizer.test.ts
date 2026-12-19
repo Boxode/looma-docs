@@ -37,7 +37,7 @@ describe('sanitizeHtml', () => {
     const out = sanitizeHtml(p).toLowerCase();
     expect(out).not.toMatch(/<script|onerror|onload|onclick|onmouseover|javascript:|<iframe|<object|<embed|<form|<meta|<link|<base|srcdoc|evil\.example/);
   });
-  it('conserva el contenido legítimo', () => {
+  it('keeps legitimate content', () => {
     const html = '<section class="looma-docx"><p style="color:red;font-size:12pt">Hola <b>mundo</b></p><img src="data:image/png;base64,AAAA"><a href="https://ok.com">enlace</a><table><tr><td>1</td></tr></table></section>';
     const out = sanitizeHtml(html);
     expect(out).toContain('Hola <b>mundo</b>');
@@ -46,7 +46,7 @@ describe('sanitizeHtml', () => {
     expect(out).toContain('<table>');
     expect(out).toContain('color:red');
   });
-  it('maneja vacío y entradas enormes sin colgarse', () => {
+  it('handles empty and huge inputs without hanging', () => {
     expect(sanitizeHtml('')).toBe('');
     const big = '<p>x</p>'.repeat(20000);
     const t = Date.now();
@@ -56,12 +56,12 @@ describe('sanitizeHtml', () => {
 });
 
 describe('sanitizeCss', () => {
-  it('quita @import, expression y url remotas', () => {
+  it('strips @import, expression and remote urls', () => {
     const css = '@import url(https://evil.example/a.css); a{width:expression(alert(1));background:url(https://evil.example/x.png);behavior:url(x.htc);-moz-binding:url(x)}';
     const out = sanitizeCss(css);
     expect(out).not.toMatch(/@import|expression|evil\.example|behavior|binding/i);
   });
-  it('conserva url de imágenes embebidas', () => {
+  it('keeps urls of embedded images', () => {
     expect(sanitizeCss('a{background:url(data:image/png;base64,AAAA)}')).toContain('data:image/png');
   });
 });

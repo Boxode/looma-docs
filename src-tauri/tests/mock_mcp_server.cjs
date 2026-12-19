@@ -1,4 +1,4 @@
-// Servidor MCP de prueba (stdio) para los tests de Looma: dos herramientas, paginación y un ping del servidor.
+// Test MCP server (stdio) for the Looma tests: two tools, pagination and a server ping.
 const rl = require('readline').createInterface({ input: process.stdin });
 const send = (o) => process.stdout.write(JSON.stringify(o) + '\n');
 const tools1 = [{ name: 'echo', description: 'Devuelve el texto', inputSchema: { type: 'object', properties: { text: { type: 'string' } }, required: ['text'] } }];

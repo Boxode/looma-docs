@@ -197,7 +197,7 @@ mod tests {
             "ms-msdt:/id",
             "",
         ] {
-            assert!(!is_allowed_external_url(bad), "debería rechazar {bad:?}");
+            assert!(!is_allowed_external_url(bad), "should reject {bad:?}");
         }
     }
 

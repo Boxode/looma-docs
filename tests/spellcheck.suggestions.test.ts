@@ -19,22 +19,22 @@ const isPreferred = (w: string) => es.correct(w);
 const suggest = (w: string, prev?: string) =>
   rankSuggestions(w, { isCorrect, isPreferred, librarySuggestions: es.suggest(w).slice(0, 8), prev });
 
-describe('utilidades del motor', () => {
+describe('engine utilities', () => {
   it('stripAccents', () => {
     expect(stripAccents('canción')).toBe('cancion');
     expect(stripAccents('pingüino')).toBe('pinguino');
   });
-  it('phoneticKey iguala sonidos del español', () => {
+  it('phoneticKey equates Spanish sounds', () => {
     expect(phoneticKey('sociales')).toBe(phoneticKey('socialez'));
     expect(phoneticKey('vaca')).toBe(phoneticKey('baca'));
   });
-  it('weightedDistance: lo que suena igual cuesta menos', () => {
+  it('weightedDistance: what sounds the same costs less', () => {
     expect(weightedDistance('socialez', 'sociales')).toBeLessThan(weightedDistance('socialez', 'sociaces'));
     expect(weightedDistance('abc', 'abc')).toBe(0);
   });
 });
 
-describe('calidad de sugerencias (nivel Word)', () => {
+describe('suggestion quality (Word level)', () => {
   const cases: Array<[string, string]> = [
     ['alcansó', 'alcanzó'],
     ['socialez', 'sociales'],
@@ -50,13 +50,13 @@ describe('calidad de sugerencias (nivel Word)', () => {
     ['organisacion', 'organización'],
     ['beneficio', 'beneficio'],
   ];
-  it.each(cases)('«%s» sugiere «%s» entre las primeras', (typo, expected) => {
+  it.each(cases)('«%s» suggests «%s» among the first results', (typo, expected) => {
     if (typo === expected) return;
     const s = suggest(typo);
     expect(s.length).toBeGreaterThan(0);
     expect(s.slice(0, 3).map((x) => x.toLowerCase())).toContain(expected);
   });
-  it('nunca sugiere la misma palabra ni basura no alfabética', () => {
+  it('never suggests the same word or non-alphabetic junk', () => {
     for (const w of ['hola', 'mundo', 'xyzzyq', 'qwerty', 'a', 'ñandú']) {
       const s = suggest(w);
       expect(s).not.toContain(w);
@@ -64,18 +64,18 @@ describe('calidad de sugerencias (nivel Word)', () => {
       expect(s.length).toBeLessThanOrEqual(6);
     }
   });
-  it('respeta mayúsculas', () => {
+  it('respects capitalization', () => {
     expect(suggest('Socialez')[0]).toMatch(/^S/);
     expect(suggest('SOCIALEZ')[0]).toBe(suggest('SOCIALEZ')[0].toUpperCase());
   });
-  it('palabra vacía o con espacios => []', () => {
+  it('empty word or word with spaces => []', () => {
     expect(rankSuggestions('', { isCorrect })).toEqual([]);
     expect(rankSuggestions('   ', { isCorrect })).toEqual([]);
   });
 });
 
-describe('rendimiento y robustez', () => {
-  it('cada sugerencia tarda poco', () => {
+describe('performance and robustness', () => {
+  it('each suggestion takes little time', () => {
     const words = ['alcansó', 'socialez', 'desicion', 'prueva', 'exelente', 'organisacion', 'telefono', 'zzzzzzzz'];
     const t = performance.now();
     for (const w of words) suggest(w);
@@ -83,7 +83,7 @@ describe('rendimiento y robustez', () => {
     console.log(`media por sugerencia: ${per.toFixed(1)} ms`);
     expect(per).toBeLessThan(1500);
   });
-  it('entradas extremas no revientan', () => {
+  it('extreme inputs do not blow up', () => {
     const weird = ['a'.repeat(200), '😀😀😀', '<script>', '\u0000', '١٢٣', 'ñ'.repeat(50), '-'.repeat(30), 'x'.repeat(5000)];
     for (const w of weird) {
       const t = performance.now();

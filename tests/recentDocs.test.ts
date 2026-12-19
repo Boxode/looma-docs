@@ -3,7 +3,7 @@ import { recentDocsService } from '@/services/io/recentDocsService';
 
 describe('recentDocsService', () => {
   beforeEach(() => localStorage.clear());
-  it('arranca vacío y tolera JSON corrupto o con tipos incorrectos', () => {
+  it('starts empty and tolerates corrupt JSON or wrong types', () => {
     expect(recentDocsService.getRecentDocs()).toEqual([]);
     for (const bad of ['{', 'null', '"x"', '123', '{"a":1}', '[1,2,3]', '[null]']) {
       localStorage.setItem('looma_recent_documents_v1', bad);

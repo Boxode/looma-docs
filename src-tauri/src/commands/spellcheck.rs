@@ -1042,10 +1042,10 @@ mod tests {
             println!("{typo} -> {list:?}");
             assert_eq!(list.first().map(|s| s.as_str()), Some(expected), "{typo}: {list:?}");
         }
-        println!("12 sugerencias en {} ms", t0.elapsed().as_millis());
+        println!("12 suggestions in {} ms", t0.elapsed().as_millis());
         let many = suggest_many_for("alcanso", None, 6);
-        assert!(many.len() >= 3, "debe ofrecer varias opciones: {many:?}");
-        assert!(suggest_many_for("Socialez", None, 6)[0].starts_with('S'), "conserva la mayúscula");
+        assert!(many.len() >= 3, "should offer several options: {many:?}");
+        assert!(suggest_many_for("Socialez", None, 6)[0].starts_with('S'), "keeps the capital letter");
         assert!(in_any_dictionary("smartphone") && in_any_dictionary("WhatsApp"));
     }
 
@@ -1053,9 +1053,9 @@ mod tests {
     fn flags_accent_typos() {
         load();
         for (typo, ok) in [("ortografia", "ortografía"), ("telefono", "teléfono"), ("informacion", "información")] {
-            let found = check_single_word(typo).expect("debe marcarse");
+            let found = check_single_word(typo).expect("must be flagged");
             assert_eq!(found.0, ok);
-            assert!(check_single_word(ok).is_none(), "{ok} no debe marcarse");
+            assert!(check_single_word(ok).is_none(), "{ok} must not be flagged");
         }
     }
 
@@ -1067,7 +1067,7 @@ mod tests {
             "document", "running", "beautiful", "keyboard", "don't", "well-known", "Hello", "Mañana",
             "información", "correspondencia", "ortografía",
         ] {
-            assert!(check_single_word(w).is_none(), "{w} no debe marcarse: {:?}", check_single_word(w));
+            assert!(check_single_word(w).is_none(), "{w} must not be flagged: {:?}", check_single_word(w));
         }
     }
 
@@ -1081,11 +1081,11 @@ mod tests {
             ("definately", "definitely"),
             ("hablamso", "hablamos"),
         ] {
-            assert!(check_single_word(typo).is_some(), "{typo} debe marcarse");
-            assert_eq!(suggest_for(typo).to_lowercase(), expected, "sugerencia de {typo}");
+            assert!(check_single_word(typo).is_some(), "{typo} must be flagged");
+            assert_eq!(suggest_for(typo).to_lowercase(), expected, "suggestion for {typo}");
         }
         assert!(suggest_for("recieve") != "recieve");
-        // Tras pedirla, la sugerencia aparece también en las marcas posteriores.
+        // After requesting it, the suggestion also shows up in later marks.
         assert_eq!(check_single_word("prueva").unwrap().0, "prueba");
     }
 
@@ -1093,7 +1093,7 @@ mod tests {
     fn skips_acronyms_numbers_and_mixed_case() {
         load();
         for w in ["NASA", "PDF", "iPhone", "abc123", "user@mail", "ab"] {
-            assert!(check_single_word(w).is_none(), "{w} se ignora");
+            assert!(check_single_word(w).is_none(), "{w} is ignored");
         }
     }
 }
@@ -1102,13 +1102,13 @@ mod tests {
 mod perf_tests {
     use super::*;
 
-    /// Regresión: maquetar un documento grande con muchas palabras desconocidas no debe congelar la app.
+    /// Regression: laying out a large document with many unknown words must not freeze the app.
     #[test]
     fn large_document_with_many_unknown_words_is_fast() {
         let _ = dict_es();
         let _ = dict_en();
         let start = std::time::Instant::now();
-        // 20 000 palabras, ~5 000 distintas y desconocidas (nombres propios, jerga, errores).
+        // 20,000 words, ~5,000 distinct and unknown (proper names, slang, typos).
         for pass in 0..3 {
             begin_spellcheck_pass();
             for i in 0..20_000usize {
@@ -1119,7 +1119,7 @@ mod perf_tests {
         }
         let ms = start.elapsed().as_millis();
         println!("60 000 palabras en {ms} ms");
-        assert!(ms < 5_000, "demasiado lento: {ms} ms");
+        assert!(ms < 5_000, "too slow: {ms} ms");
     }
 }
 

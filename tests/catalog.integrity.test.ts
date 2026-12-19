@@ -4,8 +4,8 @@ import { buildDocumentTemplate } from '@/services/templates/documentTemplates';
 
 const AUTHOR = 'Fabián Martínez Test';
 
-describe('catálogo de plantillas', () => {
-  it('ids únicos y metadatos completos en ES y EN', () => {
+describe('template catalog', () => {
+  it('unique ids and complete metadata in ES and EN', () => {
     const ids = TEMPLATE_CATALOG.map((t) => t.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const t of TEMPLATE_CATALOG) {
@@ -18,27 +18,27 @@ describe('catálogo de plantillas', () => {
       if (t.margins) expect(t.margins.every((m) => m >= 0 && m <= 300)).toBe(true);
     }
   });
-  it('los alias apuntan a plantillas existentes', () => {
+  it('aliases point to existing templates', () => {
     for (const real of Object.values(TEMPLATE_ALIASES)) expect(findTemplateMeta(real)).toBeDefined();
   });
-  it.each(TEMPLATE_CATALOG.flatMap((t) => [[t.id, 'es'], [t.id, 'en']] as const))('«%s» (%s) se construye con contenido válido', (id, lang) => {
+  it.each(TEMPLATE_CATALOG.flatMap((t) => [[t.id, 'es'], [t.id, 'en']] as const))('«%s» (%s) builds with valid content', (id, lang) => {
     const b = buildCatalogTemplate(id, lang, AUTHOR);
     expect(b).not.toBeNull();
     expect(b!.title.length).toBeGreaterThan(2);
     expect(b!.elements.length).toBeGreaterThan(5);
     const dump = JSON.stringify(b);
-    // Nunca debe insertarse el nombre de la cuenta.
+    // The account name must never be inserted.
     expect(dump).not.toContain('Fabián');
     expect(dump).not.toContain('Martínez Test');
-    // Sin restos de plantilla sin resolver ni valores inválidos.
+    // No unresolved template leftovers or invalid values.
     expect(dump).not.toMatch(/undefined|NaN|\[object Object\]/);
   });
-  it('id inexistente devuelve null', () => {
+  it('a non-existent id returns null', () => {
     expect(buildCatalogTemplate('no-existe', 'es', AUTHOR)).toBeNull();
   });
 });
 
-describe('plantillas básicas', () => {
+describe('basic templates', () => {
   it.each(['blank', 'tour'])('%s (es/en)', (id) => {
     for (const lang of ['es', 'en'] as const) {
       const t = buildDocumentTemplate(id, lang, AUTHOR);
@@ -46,7 +46,7 @@ describe('plantillas básicas', () => {
       expect(JSON.stringify(t)).not.toContain('Fabián');
     }
   });
-  it('el tour inicia el recorrido interactivo', () => {
+  it('the tour starts the interactive walkthrough', () => {
     expect(buildDocumentTemplate('tour', 'es', AUTHOR).startInteractiveTour).toBe(true);
   });
 });

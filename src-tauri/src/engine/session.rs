@@ -2675,20 +2675,20 @@ mod proofing_tests {
         out
     }
 
-    /// «Cambiar todas» reemplaza solo palabras completas, en todo el documento (se omite si falta el archivo de muestra).
+    /// "Replace all" replaces whole words only, across the whole document (skipped if the sample file is missing).
     #[test]
     fn replace_all_words_changes_whole_words_everywhere() {
         let Ok(bytes) = std::fs::read(r"C:\Users\ctofa\Downloads\Videojuegos_Tendencia_2026-v3.docx") else { return };
         let mut s = EditorSession::default();
         let before = texts(&s.open_docx(&bytes).unwrap());
         let count = before.matches("videojuegos").count();
-        assert!(count > 0, "la muestra debe contener la palabra");
+        assert!(count > 0, "the sample must contain the word");
         let after = texts(&s.apply_edit(EditOp::ReplaceAllWords { word: "videojuegos".into(), replacement: "juegosXQ".into() }).unwrap());
         assert!(after.matches("juegosXQ").count() >= 1);
-        assert!(after.matches("videojuegos").count() < count, "debe reemplazar apariciones");
+        assert!(after.matches("videojuegos").count() < count, "must replace occurrences");
     }
 
-    /// Abrir no revisa nada; revisar páginas es incremental y rápido (se omite si no existe el archivo de muestra).
+    /// Opening checks nothing; proofing pages is incremental and fast (skipped if the sample file does not exist).
     #[test]
     fn open_is_instant_and_proofing_is_incremental() {
         let Ok(bytes) = std::fs::read(r"C:\Users\ctofa\Downloads\Videojuegos_Tendencia_2026-v3.docx") else { return };
@@ -2697,19 +2697,19 @@ mod proofing_tests {
         let t = std::time::Instant::now();
         let snap = s.open_docx(&bytes).unwrap();
         let open_ms = t.elapsed().as_millis();
-        assert!(snap.layout.pages.iter().all(|p| p.proof_marks.is_empty()), "al abrir no debe haber revisión");
-        assert!(open_ms < 3000, "abrir tardó {open_ms} ms");
+        assert!(snap.layout.pages.iter().all(|p| p.proof_marks.is_empty()), "there must be no proofing on open");
+        assert!(open_ms < 3000, "opening took {open_ms} ms");
 
         let t = std::time::Instant::now();
         let first = s.proof_pages(vec![0], vec![0]);
         let first_ms = t.elapsed().as_millis();
-        println!("página 0 revisada en {first_ms} ms con {} marcas", first[0].marks.len());
+        println!("page 0 proofed in {first_ms} ms with {} marks", first[0].marks.len());
         assert!(first_ms < 1500);
         assert!(!first[0].marks.is_empty());
     }
 
-    /// «Sustituir por Arial» cambia las fuentes indicadas en cuerpo, tablas, encabezado y pie
-    /// (se omite si `LOOMA_FONT_DOCX` no apunta a una muestra).
+    /// "Replace with Arial" changes the given fonts in body, tables, header and footer
+    /// (skipped unless `LOOMA_FONT_DOCX` points to a sample).
     #[test]
     fn replace_fonts_swaps_missing_fonts() {
         let Ok(path) = std::env::var("LOOMA_FONT_DOCX") else { return };
@@ -2720,10 +2720,10 @@ mod proofing_tests {
             let d = s.doc.as_ref().unwrap();
             format!("{:?}", d.sections.iter().map(|x| (&x.blocks, &x.header_default, &x.footer_default)).collect::<Vec<_>>())
         };
-        assert!(fonts(&s).contains("Zzyzx Test"), "la muestra debe usar la fuente de prueba");
+        assert!(fonts(&s).contains("Zzyzx Test"), "the sample must use the test font");
         assert!(s.doc.as_ref().unwrap().used_fonts.iter().any(|f| f == "Zzyzx Test"));
         s.apply_edit(EditOp::ReplaceFonts { fonts: vec!["zzyzx test".into()], fallback: "Arial".into() }).unwrap();
-        assert!(!fonts(&s).contains("Zzyzx Test"), "no debe quedar la fuente sustituida");
+        assert!(!fonts(&s).contains("Zzyzx Test"), "the replaced font must not remain");
         assert!(!s.doc.as_ref().unwrap().used_fonts.iter().any(|f| f == "Zzyzx Test"));
     }
 }

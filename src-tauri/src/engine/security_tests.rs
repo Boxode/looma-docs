@@ -1,6 +1,6 @@
-//! Pruebas de robustez y seguridad del lector/maquetador de .docx con entradas hostiles o corruptas:
-//! bombas ZIP, XML malformado o anidado a propósito, números absurdos y mutaciones aleatorias.
-//! Ninguna debe provocar pánico, bloqueo ni consumo desmedido de memoria.
+//! Robustness and security tests for the .docx reader/layout engine with hostile or corrupt input:
+//! ZIP bombs, malformed or deliberately nested XML, absurd numbers and random mutations.
+//! None of them may cause a panic, a hang or excessive memory use.
 
 use super::parse_and_layout_docx;
 use std::io::{Cursor, Write};
@@ -39,19 +39,19 @@ fn body(inner: &str) -> String {
     )
 }
 
-/// Ejecuta `f` en otro hilo y falla si tarda más de `secs` (detecta bucles infinitos).
+/// Runs `f` on another thread and fails if it takes longer than `secs` (detects infinite loops).
 fn within<T: Send + 'static>(secs: u64, f: impl FnOnce() -> T + Send + 'static) -> T {
     let (tx, rx) = mpsc::channel();
     std::thread::spawn(move || {
         let _ = tx.send(f());
     });
-    rx.recv_timeout(Duration::from_secs(secs)).expect("la operación excedió el tiempo límite")
+    rx.recv_timeout(Duration::from_secs(secs)).expect("the operation exceeded the time limit")
 }
 
 #[test]
 fn valid_minimal_docx_parses() {
     let bytes = docx_with(&body(r#"<w:p><w:r><w:t>Hola mundo</w:t></w:r></w:p>"#));
-    let layout = parse_and_layout_docx(&bytes).expect("un docx válido se lee");
+    let layout = parse_and_layout_docx(&bytes).expect("a valid docx is read");
     assert!(format!("{layout:?}").contains("Hola mundo"));
 }
 
@@ -67,25 +67,25 @@ fn rejects_non_zip_inputs_without_panicking() {
     ];
     for s in samples {
         let r = catch_unwind(AssertUnwindSafe(|| parse_and_layout_docx(&s)));
-        assert!(r.is_ok(), "pánico con entrada corrupta");
+        assert!(r.is_ok(), "panic on corrupt input");
         assert!(r.unwrap().is_err() || s.is_empty() == false);
     }
 }
 
 #[test]
 fn zip_bomb_is_rejected_quickly() {
-    // 160 MB de ceros comprimen a ~160 KB: supera el límite por parte (128 MB).
+    // 160 MB of zeros compress to ~160 KB: exceeds the per-part limit (128 MB).
     let big = vec![b' '; 160 * 1024 * 1024];
     let bytes = docx_with_parts(&[("word/document.xml", &big)]);
-    assert!(bytes.len() < 2 * 1024 * 1024, "la bomba debe ser pequeña comprimida ({} bytes)", bytes.len());
+    assert!(bytes.len() < 2 * 1024 * 1024, "the bomb must be small when compressed ({} bytes)", bytes.len());
     let res = within(60, move || parse_and_layout_docx(&bytes));
-    let err = res.expect_err("debe rechazarse");
-    assert!(err.contains("tamaño") || err.contains("grande"), "mensaje inesperado: {err}");
+    let err = res.expect_err("must be rejected");
+    assert!(err.contains("tamaño") || err.contains("grande"), "unexpected message: {err}");
 }
 
 #[test]
 fn many_medium_parts_hit_total_limit() {
-    // 6 partes de 100 MB (cada una bajo el límite individual) superan el total de 512 MB.
+    // 6 parts of 100 MB (each under the individual limit) exceed the 512 MB total.
     let chunk = vec![b'a'; 100 * 1024 * 1024];
     let parts: Vec<(String, &[u8])> = (0..6).map(|i| (format!("word/media/img{i}.png"), chunk.as_slice())).collect();
     let refs: Vec<(&str, &[u8])> = parts.iter().map(|(n, d)| (n.as_str(), *d)).collect();
@@ -94,7 +94,7 @@ fn many_medium_parts_hit_total_limit() {
     list.extend(refs);
     let bytes = docx_with_parts(&list);
     let res = within(120, move || parse_and_layout_docx(&bytes));
-    assert!(res.is_err(), "el total descomprimido debe limitarse");
+    assert!(res.is_err(), "the uncompressed total must be limited");
 }
 
 #[test]
@@ -119,7 +119,7 @@ fn malformed_and_hostile_xml_never_panics() {
         "<w:document><w:body><w:p>".into(),
         body(&format!("{nested_open}{nested_close}")),
         body(&format!("{}{}", "<w:tbl>".repeat(300), "</w:tbl>".repeat(300))),
-        // Entidades: roxmltree rechaza DTD con expansión («billion laughs»).
+        // Entities: roxmltree rejects DTDs with expansion ("billion laughs").
         r#"<?xml version="1.0"?><!DOCTYPE lol [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;"><!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">]><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body><w:p><w:r><w:t>&c;</w:t></w:r></w:p></w:body></w:document>"#.into(),
         body(r#"<w:p><w:r><w:t>&#x0;</w:t></w:r></w:p>"#),
         body(r#"<w:p><w:pPr><w:ind w:left="99999999999999" w:right="-99999999999" w:firstLine="1e308"/></w:pPr></w:p>"#),
@@ -130,7 +130,7 @@ fn malformed_and_hostile_xml_never_panics() {
     for (i, xml) in cases.into_iter().enumerate() {
         let bytes = docx_with(&xml);
         let r = within(30, move || catch_unwind(AssertUnwindSafe(|| parse_and_layout_docx(&bytes))).is_ok());
-        assert!(r, "pánico en el caso hostil #{i}");
+        assert!(r, "panic on hostile case #{i}");
     }
 }
 
@@ -139,12 +139,12 @@ fn absurd_table_dimensions_do_not_hang() {
     let tbl = r#"<w:tbl><w:tblGrid><w:gridCol w:w="999999999"/><w:gridCol w:w="0"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="0" w:type="dxa"/><w:gridSpan w:val="100000"/><w:vMerge w:val="restart"/></w:tcPr><w:p><w:r><w:t>a</w:t></w:r></w:p></w:tc></w:tr><w:tr><w:trPr><w:trHeight w:val="999999999" w:hRule="exact"/></w:trPr><w:tc><w:tcPr><w:vMerge/></w:tcPr><w:p/></w:tc></w:tr></w:tbl>"#;
     let bytes = docx_with(&body(tbl));
     let r = within(30, move || catch_unwind(AssertUnwindSafe(|| parse_and_layout_docx(&bytes))).is_ok());
-    assert!(r, "pánico con tabla absurda");
+    assert!(r, "panic on absurd table");
 }
 
 #[test]
 fn large_document_is_laid_out_in_reasonable_time() {
-    // 4000 párrafos: la maquetación debe seguir siendo rápida (regresión de rendimiento).
+    // 4000 paragraphs: layout must stay fast (performance regression).
     let mut s = String::new();
     for i in 0..4000 {
         s.push_str(&format!(
@@ -153,10 +153,10 @@ fn large_document_is_laid_out_in_reasonable_time() {
     }
     let bytes = docx_with(&body(&s));
     let started = std::time::Instant::now();
-    let layout = within(60, move || parse_and_layout_docx(&bytes)).expect("se maqueta");
+    let layout = within(60, move || parse_and_layout_docx(&bytes)).expect("it lays out");
     let ms = started.elapsed().as_millis();
-    println!("4000 párrafos maquetados en {ms} ms");
-    assert!(ms < 20_000, "demasiado lento: {ms} ms");
+    println!("4000 paragraphs laid out in {ms} ms");
+    assert!(ms < 20_000, "too slow: {ms} ms");
     assert!(format!("{layout:?}").contains("Párrafo número 3999"));
 }
 
@@ -165,7 +165,7 @@ fn random_mutations_never_panic() {
     let base_xml = body(
         r#"<w:p><w:pPr><w:jc w:val="center"/></w:pPr><w:r><w:rPr><w:b/><w:sz w:val="28"/></w:rPr><w:t>Título</w:t></w:r></w:p><w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/></w:tblPr><w:tblGrid><w:gridCol w:w="3000"/><w:gridCol w:w="3000"/></w:tblGrid><w:tr><w:tc><w:p><w:r><w:t>a</w:t></w:r></w:p></w:tc><w:tc><w:p><w:r><w:t>b</w:t></w:r></w:p></w:tc></w:tr></w:tbl><w:p><w:r><w:t>Fin</w:t></w:r></w:p><w:sectPr><w:pgSz w:w="12240" w:h="15840"/><w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/></w:sectPr>"#,
     );
-    // Generador pseudoaleatorio determinista (xorshift): las fallas son reproducibles.
+    // Deterministic pseudo-random generator (xorshift): failures are reproducible.
     let mut state: u64 = 0x9E37_79B9_7F4A_7C15;
     let mut next = move || {
         state ^= state << 13;
@@ -193,7 +193,7 @@ fn random_mutations_never_panic() {
         let xml = String::from_utf8_lossy(&bytes).into_owned();
         let docx = docx_with(&xml);
         let ok = within(20, move || catch_unwind(AssertUnwindSafe(|| parse_and_layout_docx(&docx))).is_ok());
-        assert!(ok, "pánico en la mutación #{round}");
+        assert!(ok, "panic on mutation #{round}");
     }
 }
 
@@ -203,6 +203,6 @@ fn truncated_valid_docx_is_error_not_panic() {
     for cut in [1, 10, bytes.len() / 3, bytes.len() / 2, bytes.len() - 5] {
         let part = bytes[..cut].to_vec();
         let ok = catch_unwind(AssertUnwindSafe(|| parse_and_layout_docx(&part))).is_ok();
-        assert!(ok, "pánico con archivo truncado en {cut}");
+        assert!(ok, "panic on file truncated at {cut}");
     }
 }

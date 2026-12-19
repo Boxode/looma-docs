@@ -589,7 +589,7 @@ mod e2e_tests {
             transport: "stdio".into(),
             url: String::new(),
             command: "node".into(),
-            args: vec![concat!(env!("CARGO_MANIFEST_DIR"), "/tests/mock_mcp_server.cjs").replace('/', "\\")],
+            args: vec![fixture("mock_mcp_server.cjs")],
             auth_header: String::new(),
             enabled: true,
         }
@@ -614,7 +614,7 @@ mod e2e_tests {
     #[test]
     fn stdio_missing_command_reports_cleanly_and_timeouts_do_not_hang() {
         let mut bad = stdio_server("t-bad");
-        bad.args = vec![concat!(env!("CARGO_MANIFEST_DIR"), "/tests/hang_server.cjs").replace('/', "\\")];
+        bad.args = vec![fixture("hang_server.cjs")];
         let started = Instant::now();
         let mut s = match McpSession::spawn_stdio(&bad, "x".into()) {
             Ok(s) => s,
@@ -668,7 +668,7 @@ mod e2e_tests {
         assert_eq!(tools[0].name, "ping");
         let out = s.call_tool("ping", json!({})).expect("call");
         assert_eq!(out["content"][0]["text"], "pong");
-        std::mem::forget(s); // evita el DELETE final (el mock ya no escucha)
+        std::mem::forget(s); // avoids the final DELETE (the mock is no longer listening)
         let log = seen.join().unwrap();
         assert_eq!(log[0], "initialize|sid=false");
         assert!(log.contains(&"notifications/initialized|sid=true".to_string()), "{log:?}");
@@ -694,14 +694,14 @@ mod command_validation_tests {
     #[test]
     fn rejects_injection_in_command() {
         for bad in ["", "  ", "npx & calc", "npx | more", "npx; rm -rf /", "npx > out.txt", "npx\nnotepad", "$(whoami)", "`id`", "npx ^& calc", "%COMSPEC%", "npx\0"] {
-            assert!(v(bad, &[]).is_err(), "debería rechazar {bad:?}");
+            assert!(v(bad, &[]).is_err(), "should reject {bad:?}");
         }
     }
 
     #[test]
     fn rejects_injection_in_args() {
         for bad in ["a & calc", "a | b", "a > b", "a\nb", "x^y", "a\0"] {
-            assert!(v("npx", &[bad]).is_err(), "debería rechazar {bad:?}");
+            assert!(v("npx", &[bad]).is_err(), "should reject {bad:?}");
         }
         let many: Vec<String> = (0..100).map(|i| i.to_string()).collect();
         assert!(validate_stdio_command("npx", &many).is_err());

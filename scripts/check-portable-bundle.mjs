@@ -1,4 +1,4 @@
-// Comprueba que el frontend de la edición portable NO contiene el código de IA/MCP (comandos nativos, herramientas, config).
+// Checks that the portable edition frontend does NOT contain the AI/MCP code (native commands, tools, config).
 import fs from 'node:fs';
 import path from 'node:path';
 
@@ -7,7 +7,7 @@ const forbidden = ['mcp_connect_server', 'mcp_call_tool', 'ai_chat_step', 'ai_sa
 const js = fs.readdirSync(dir).filter((f) => f.endsWith('.js')).map((f) => fs.readFileSync(path.join(dir, f), 'utf8'));
 const hits = forbidden.filter((k) => js.some((c) => c.includes(k)));
 if (hits.length) {
-  console.error('❌ La edición portable contiene código de IA/MCP:', hits.join(', '));
+  console.error('❌ The portable edition contains AI/MCP code:', hits.join(', '));
   process.exit(1);
 }
-console.log(`✅ Edición portable limpia: ninguno de los ${forbidden.length} marcadores de IA/MCP está en el paquete.`);
+console.log(`✅ Clean portable edition: none of the ${forbidden.length} AI/MCP markers is in the bundle.`);

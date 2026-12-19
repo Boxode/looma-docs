@@ -169,7 +169,7 @@ mod tests {
             "script.ps1",
         ];
         for b in bad {
-            assert!(validate_document_path(b).is_err(), "debería rechazar {b:?}");
+            assert!(validate_document_path(b).is_err(), "should reject {b:?}");
         }
     }
 
@@ -189,7 +189,7 @@ mod tests {
         assert!(saved.success);
         let opened = tauri::async_runtime::block_on(open_file_by_path(p.clone())).expect("abre");
         assert_eq!(BASE64_STANDARD.decode(opened.content).unwrap(), "hola mundo ñandú".as_bytes());
-        // Una extensión no permitida nunca se escribe.
+        // A disallowed extension is never written.
         let evil = std::env::temp_dir().join("looma_evil.sh").to_string_lossy().to_string();
         assert!(tauri::async_runtime::block_on(save_file_direct(evil.clone(), BASE64_STANDARD.encode("x"))).is_none());
         assert!(!Path::new(&evil).exists());

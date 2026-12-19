@@ -9,15 +9,15 @@ describe('lookupWordCorrection', () => {
   ])('%s → %s', (inp, out) => {
     expect(lookupWordCorrection(inp, none)?.suggestion).toBe(out);
   });
-  it('respeta palabras ignoradas y longitudes mínimas', () => {
+  it('respects ignored words and minimum lengths', () => {
     expect(lookupWordCorrection('informacion', new Set(['informacion']))).toBeNull();
     expect(lookupWordCorrection('ab', none)).toBeNull();
     expect(lookupWordCorrection('', none)).toBeNull();
   });
-  it('no corrige palabras ya correctas', () => {
+  it('does not correct words that are already correct', () => {
     for (const w of ['información', 'casa', 'documento', 'hello', 'Looma']) expect(lookupWordCorrection(w, none)).toBeNull();
   });
-  it('entradas hostiles no lanzan', () => {
+  it('hostile inputs do not throw', () => {
     for (const w of ['x'.repeat(100000), '\u0000\u0000\u0000', '__proto__', 'constructor', 'toString', 'hasOwnProperty']) {
       expect(() => lookupWordCorrection(w, none)).not.toThrow();
     }

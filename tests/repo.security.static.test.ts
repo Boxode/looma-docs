@@ -15,35 +15,35 @@ function walk(dir: string, exts: string[], out: string[] = []): string[] {
 }
 const srcFiles = walk(path.join(root, 'src'), ['.ts', '.tsx']);
 
-describe('configuración de Tauri', () => {
+describe('Tauri configuration', () => {
   const conf = JSON.parse(read('src-tauri/tauri.conf.json'));
   const csp: string = conf.app.security.csp;
-  it('define una CSP restrictiva (no null)', () => {
+  it('defines a restrictive CSP (not null)', () => {
     expect(typeof csp).toBe('string');
     expect(csp).toContain("default-src 'self'");
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("frame-ancestors 'none'");
     expect(csp).toContain("base-uri 'self'");
   });
-  it("la CSP no permite scripts inline ni eval", () => {
+  it("the CSP allows neither inline scripts nor eval", () => {
     const script = csp.split(';').find((d) => d.trim().startsWith('script-src')) ?? '';
     expect(script).not.toContain("'unsafe-inline'");
     expect(script).not.toContain("'unsafe-eval'");
     expect(script).not.toMatch(/\*|https?:/);
   });
-  it('capacidades mínimas: sin shell, fs ni http de plugins', () => {
+  it('minimal capabilities: no shell, fs or http plugins', () => {
     const cap = JSON.parse(read('src-tauri/capabilities/default.json'));
     const perms = JSON.stringify(cap.permissions);
     expect(perms).not.toMatch(/shell:|fs:|http:|process:|opener:/);
     expect(cap.windows).toEqual(['main']);
   });
-  it('el instalador no lleva comodines peligrosos', () => {
+  it('the installer has no dangerous wildcards', () => {
     expect(JSON.stringify(conf)).not.toMatch(/"dangerousDisableAssetCspModification"\s*:\s*true|"dangerousRemoteDomainIpcAccess"/);
   });
 });
 
-describe('código fuente del frontend', () => {
-  it('no usa eval, new Function ni document.write fuera del iframe de impresión', () => {
+describe('frontend source code', () => {
+  it('does not use eval, new Function or document.write outside the print iframe', () => {
     for (const f of srcFiles) {
       const code = fs.readFileSync(f, 'utf8');
       const rel = path.relative(root, f);
@@ -52,15 +52,15 @@ describe('código fuente del frontend', () => {
       if (!rel.endsWith('pdfExporter.ts')) expect(code, `${rel} usa document.write`).not.toMatch(/document\.write\s*\(/);
     }
   });
-  it('dangerouslySetInnerHTML no se usa', () => {
+  it('dangerouslySetInnerHTML is not used', () => {
     for (const f of srcFiles) expect(fs.readFileSync(f, 'utf8'), f).not.toContain('dangerouslySetInnerHTML');
   });
-  it('document.write solo recibe HTML saneado', () => {
+  it('document.write only receives sanitized HTML', () => {
     const code = read('src/services/io/pdfExporter.ts');
     expect(code).toContain('sanitizeHtml(markup.bodyHtml)');
     expect(code).not.toMatch(/\$\{markup\.(bodyHtml|stylesHtml)\}/);
   });
-  it('no hay claves API ni tokens incrustados', () => {
+  it('there are no embedded API keys or tokens', () => {
     const patterns = [/sk-[A-Za-z0-9]{20,}/, /sk-ant-[A-Za-z0-9_-]{20,}/, /AIza[0-9A-Za-z_-]{35}/, /ghp_[A-Za-z0-9]{30,}/, /AKIA[0-9A-Z]{16}/, /-----BEGIN [A-Z ]*PRIVATE KEY-----/, /xox[baprs]-[A-Za-z0-9-]{10,}/, /sb_secret_[A-Za-z0-9_-]{10,}/];
     const files = [...srcFiles, ...walk(path.join(root, 'src-tauri/src'), ['.rs']), path.join(root, 'src-tauri/tauri.conf.json'), ...walk(path.join(root, '.github'), ['.yml'])];
     for (const f of files) {
@@ -68,11 +68,11 @@ describe('código fuente del frontend', () => {
       for (const p of patterns) expect(code, `${path.relative(root, f)} contiene un secreto (${p})`).not.toMatch(p);
     }
   });
-  it('las fuentes se sirven localmente (sin CDN de terceros en index.html)', () => {
+  it('fonts are served locally (no third-party CDN in index.html)', () => {
     const html = read('index.html');
     expect(html).not.toMatch(/fonts\.googleapis|fonts\.gstatic|cdn\.|unpkg|jsdelivr/);
   });
-  it('las URLs externas abiertas son https', () => {
+  it('external URLs that get opened use https', () => {
     for (const f of srcFiles) {
       const code = fs.readFileSync(f, 'utf8');
       for (const m of code.matchAll(/window\.open\(\s*['"`](http:\/\/[^'"`]+)/g)) throw new Error(`${f}: window.open http inseguro ${m[1]}`);
@@ -80,23 +80,23 @@ describe('código fuente del frontend', () => {
   });
 });
 
-describe('workflows de GitHub Actions', () => {
+describe('GitHub Actions workflows', () => {
   const release = read('.github/workflows/release.yml');
-  it('la compilación solo corre si pasan los tests', () => {
+  it('the build only runs if the tests pass', () => {
     expect(release).toMatch(/^\s{2}tests:/m);
     expect(release).toMatch(/needs:\s*\[?[^\n]*tests/);
   });
-  it('permisos mínimos y acciones fijadas por versión mayor', () => {
+  it('minimal permissions and actions pinned by major version', () => {
     expect(release).toMatch(/permissions:\s*\n\s+contents:\s*write/);
     for (const m of release.matchAll(/uses:\s*([^\s@]+)@(\S+)/g)) expect(m[2], m[1]).toMatch(/^(v\d+|stable|[0-9a-f]{40})$/);
   });
-  it('existe CI para pull requests', () => {
+  it('a CI exists for pull requests', () => {
     expect(fs.existsSync(path.join(root, '.github/workflows/ci.yml'))).toBe(true);
   });
 });
 
-describe('cuenta de Looma', () => {
-  it('el cliente solo usa claves públicas, inyectadas al compilar (no incrustadas)', () => {
+describe('Looma account', () => {
+  it('the client only uses public keys, injected at build time (not embedded)', () => {
     const cfg = read('src/config/account.ts');
     expect(cfg).toContain('import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY');
     expect(cfg).not.toMatch(/sb_publishable_[A-Za-z0-9]/);
@@ -104,7 +104,7 @@ describe('cuenta de Looma', () => {
     expect(fs.existsSync(path.join(root, '.env.example'))).toBe(true);
     for (const line of read('.env.example').split(/\r?\n/).filter((l) => l && !l.startsWith('#'))) expect(line.split('=')[1] ?? '').toBe('');
   });
-  it('la sesión no se guarda en claves de localStorage ajenas y usa PKCE', () => {
+  it('the session is not stored under foreign localStorage keys and uses PKCE', () => {
     const svc = read('src/services/account/accountService.ts');
     expect(svc).toContain("flowType: 'pkce'");
     expect(svc).toContain("storageKey: 'looma_account_session'");
@@ -113,8 +113,8 @@ describe('cuenta de Looma', () => {
   });
 });
 
-describe('privacidad de las plantillas', () => {
-  it('ninguna plantilla incrusta nombre de autor personal en el código', () => {
+describe('template privacy', () => {
+  it('no template embeds a personal author name in the code', () => {
     for (const f of ['src/services/templates/catalog.ts', 'src/services/templates/documentTemplates.ts']) {
       expect(read(f)).not.toMatch(/Fabi[aá]n|ctofa|contactofabian/i);
     }

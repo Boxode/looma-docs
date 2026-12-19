@@ -19,8 +19,8 @@ async function load(edition: 'portable' | 'full') {
   return { ed, help, tpl, sc };
 }
 
-describe('edición portable (sin IA / MCP / claves API)', () => {
-  it('la edición se decide por VITE_LOOMA_EDITION', async () => {
+describe('portable edition (no AI / MCP / API keys)', () => {
+  it('the edition is decided by VITE_LOOMA_EDITION', async () => {
     const p = await load('portable');
     expect(p.ed.IS_PORTABLE).toBe(true);
     expect(p.ed.AI_ENABLED).toBe(false);
@@ -28,7 +28,7 @@ describe('edición portable (sin IA / MCP / claves API)', () => {
     expect(f.ed.AI_ENABLED).toBe(true);
   });
 
-  it('la ayuda no ofrece nada de IA ni MCP', async () => {
+  it('help offers nothing about AI or MCP', async () => {
     const { help } = await load('portable');
     expect(help.ARTICLES.length).toBeGreaterThan(5);
     for (const a of help.ARTICLES) {
@@ -39,13 +39,13 @@ describe('edición portable (sin IA / MCP / claves API)', () => {
     expect(help.TUTORIALS.length).toBeGreaterThan(0);
   });
 
-  it('la edición completa conserva toda la ayuda de IA', async () => {
+  it('the full edition keeps all the AI help', async () => {
     const { help } = await load('full');
     expect(help.ARTICLES.some((a) => a.category === 'IA y MCP')).toBe(true);
     expect(help.TUTORIALS.some((t) => t.action?.run.kind === 'ai-panel')).toBe(true);
   });
 
-  it('el tour de bienvenida portable no menciona IA y sigue siendo válido', async () => {
+  it('the portable welcome tour does not mention AI and stays valid', async () => {
     const { tpl } = await load('portable');
     for (const lang of ['es', 'en'] as const) {
       const t = tpl.buildDocumentTemplate('tour', lang, 'x');
@@ -58,19 +58,19 @@ describe('edición portable (sin IA / MCP / claves API)', () => {
     }
   });
 
-  it('el tour completo sí incluye la IA', async () => {
+  it('the full tour does include AI', async () => {
     const { tpl } = await load('full');
     expect(JSON.stringify(tpl.buildDocumentTemplate('tour', 'es', 'x'))).toMatch(/asistente de IA/);
   });
 
-  it('el catálogo de atajos sigue teniendo el grupo ai (se oculta en la interfaz, no en los datos)', async () => {
+  it('the shortcut catalog still has the ai group (hidden in the UI, not in the data)', async () => {
     const { sc } = await load('portable');
     expect(sc.SHORTCUTS.some((s) => s.group === 'ai')).toBe(true);
   });
 });
 
-describe('portable: el código de IA no se compila en Rust', () => {
-  it('lib.rs registra los comandos de IA solo con la característica «ai»', async () => {
+describe('portable: AI code is not compiled in Rust', () => {
+  it('lib.rs registers AI commands only with the "ai" feature', async () => {
     const fs = await import('node:fs');
     const lib = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
     expect(lib).toContain('#[cfg(not(feature = "ai"))]');

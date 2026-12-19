@@ -500,8 +500,8 @@ mod tests {
     #[test]
     fn insert_col_widens_a_spanning_cell() {
         let mut t = table(2, 3);
-        assert!(merge(&mut t, 0, 0, &para)); // fila 0: [2][1]
-        insert_col(&mut t, 0, true, &para); // frontera en 1: cae dentro del span
+        assert!(merge(&mut t, 0, 0, &para)); // row 0: [2][1]
+        insert_col(&mut t, 0, true, &para); // boundary at 1: falls inside the span
         assert_eq!(t.grid_cols.len(), 4);
         assert_eq!(spans_sum(&t), vec![4, 4]);
         assert_eq!(t.rows[0].cells[0].grid_span, 3);
