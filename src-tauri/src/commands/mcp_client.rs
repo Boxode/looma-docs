@@ -577,6 +577,11 @@ mod e2e_tests {
     use std::io::Read;
     use std::net::TcpListener;
 
+    /// Absolute path of a Node fixture in `tests/`, built with the platform separator.
+    fn fixture(name: &str) -> String {
+        std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("tests").join(name).to_string_lossy().into_owned()
+    }
+
     fn stdio_server(id: &str) -> McpServerConfig {
         McpServerConfig {
             id: id.into(),
@@ -594,14 +599,14 @@ mod e2e_tests {
     fn stdio_handshake_pagination_calls_and_session_reuse() {
         let srv = stdio_server("t-stdio");
         let tools = with_session(&srv, |s| s.list_tools()).expect("list");
-        assert_eq!(tools.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), vec!["echo", "sumar"], "paginación");
+        assert_eq!(tools.iter().map(|t| t.name.as_str()).collect::<Vec<_>>(), vec!["echo", "sumar"], "pagination");
         let out = with_session(&srv, |s| s.call_tool("echo", json!({"text":"hola"}))).expect("call");
         assert_eq!(out["content"][0]["text"], "eco:hola");
         let sum = with_session(&srv, |s| s.call_tool("sumar", json!({"a":2,"b":3}))).expect("sum");
         assert_eq!(sum["content"][0]["text"], "5");
         let err = with_session(&srv, |s| s.call_tool("nope", json!({}))).unwrap_err();
         assert!(err.contains("Unknown tool"), "{err}");
-        // tras un error del servidor la sesión sigue usable
+        // after a server error the session is still usable
         assert!(with_session(&srv, |s| s.call_tool("echo", json!({"text":"x"}))).is_ok());
         close_server("t-stdio");
     }
