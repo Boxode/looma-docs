@@ -1,0 +1,13 @@
+diff --git a/dist/canvas-editor.js b/dist/canvas-editor.js
+index cc99b576cd74ada4dabea7df83333b4a7b9f2275..e9c03cd593f507c4f7147605014a735f017d5692 100644
+--- a/dist/canvas-editor.js
++++ b/dist/canvas-editor.js
+@@ -21257,7 +21257,7 @@ var Os = class {
+ 		let S = this.draw.getZone().getZone(), { isTable: C, trIndex: w, tdIndex: T, index: E } = this.position.getPositionContext(), D = null;
+ 		if (C) {
+ 			let e = this.draw.getOriginalElementList()[E] || null;
+-			e && (D = X([e])[0]);
++			e && (D = X([e], { extraPickAttrs: ["id"] })[0]);
+ 		}
+ 		let O = null, k = null, A = e;
+ 		for (; A > 0;) {

@@ -1,0 +1,6 @@
+allowBuilds:
+  esbuild: true
+patchedDependencies:
+  '@hufe921/canvas-editor': patches/@hufe921__canvas-editor.patch
+overrides:
+  isarray: 1.0.0
