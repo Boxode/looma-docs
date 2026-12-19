@@ -133,7 +133,7 @@ jobs:
         run: set -o pipefail; cargo test --lib commands::spell -- --test-threads=1 2>&1 | tee rust-spell.txt
       - name: "📐 Motor de documentos · lectura, maquetación, tablas y escritura"
         if: always()
-        run: set -o pipefail; cargo test --lib engine:: -- --test-threads=1 --skip security_tests 2>&1 | tee rust-engine.txt
+        run: 'set -o pipefail; cargo test --lib engine:: -- --test-threads=1 --skip security_tests 2>&1 | tee rust-engine.txt'
       - name: "📦 Edición portable · se compila y pasa los tests SIN el código de IA"
         if: always()
         run: set -o pipefail; cargo test --lib --no-default-features -- --test-threads=1 2>&1 | tee rust-portable.txt
