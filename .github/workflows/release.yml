@@ -1,11 +1,11 @@
-name: Compilar y publicar
+name: Build and release
 
-# - Antes de compilar se ejecutan los tests (ci.yml): si fallan, no se publica nada.
-# - Cada push a main/master compila Windows, macOS (universal: Apple Silicon e Intel) y Linux
-#   y publica una versión de prueba (pre-release) "build-N" en la pestaña Releases.
-# - Al subir una etiqueta v* (p. ej. v1.0.0) se publica una versión estable.
-# - Con una etiqueta v*, al terminar avisa a la web para que actualice las descargas (notify-site).
-# - También se puede lanzar a mano desde la pestaña Actions.
+# - Tests run before building (ci.yml): if they fail, nothing is published.
+# - Every push to main/master builds Windows, macOS (universal: Apple Silicon and Intel) and Linux
+#   and publishes a test pre-release called "build-N" on the Releases tab.
+# - Pushing a v* tag (e.g. v0.1.0) publishes a stable release.
+# - With a v* tag, once everything is uploaded it notifies the website so it can update its downloads (notify-site).
+# - It can also be launched manually from the Actions tab.
 on:
   push:
     branches: [main, master]
@@ -24,13 +24,13 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Puerta de calidad: si algo falla aquí, NO se compila ni se publica nada.
+  # Quality gate: if anything fails here, NOTHING is built or published.
   tests:
-    name: "1 · Tests y seguridad (deben pasar antes de compilar)"
+    name: "1 · Tests and security (must pass before building)"
     uses: ./.github/workflows/ci.yml
 
   prepare:
-    name: "2 · Preparar versión"
+    name: "2 · Prepare release"
     needs: tests
     runs-on: ubuntu-latest
     outputs:
@@ -45,10 +45,10 @@ jobs:
         run: |
           VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
-            # La etiqueta debe ser exactamente v<versión de tauri.conf.json>: los instaladores se
-            # nombran con esa versión y la web las enlaza con la etiqueta.
+            # The tag must be exactly v<version in tauri.conf.json>: the installers are named
+            # with that version and the website links to them using the tag.
             if [[ "$GITHUB_REF_NAME" != "v${VERSION}" ]]; then
-              echo "::error::La etiqueta ${GITHUB_REF_NAME} no coincide con la versión ${VERSION} de src-tauri/tauri.conf.json (debería ser v${VERSION}). Actualiza la versión (tauri.conf.json, package.json y Cargo.toml) o corrige la etiqueta."
+              echo "::error::Tag ${GITHUB_REF_NAME} does not match version ${VERSION} in src-tauri/tauri.conf.json (it should be v${VERSION}). Update the version (tauri.conf.json, package.json and Cargo.toml) or fix the tag."
               exit 1
             fi
             echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
@@ -56,13 +56,13 @@ jobs:
             echo "prerelease=false" >> "$GITHUB_OUTPUT"
           else
             echo "tag=build-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
-            echo "name=Looma Docs · compilación ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})" >> "$GITHUB_OUTPUT"
+            echo "name=Looma Docs · build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})" >> "$GITHUB_OUTPUT"
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
           fi
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
   build:
-    name: "3 · Compilar · ${{ matrix.label }}"
+    name: "3 · Build · ${{ matrix.label }}"
     needs: [prepare, tests]
     strategy:
       fail-fast: false
@@ -72,8 +72,8 @@ jobs:
             platform: windows-latest
             args: ''
             rust_targets: ''
-          # Un solo .dmg "universal" (Apple Silicon + Intel): la web ofrece un único botón de macOS.
-          - label: macOS (universal · Apple Silicon e Intel)
+          # A single "universal" .dmg (Apple Silicon + Intel): the website offers one macOS button.
+          - label: macOS (universal · Apple Silicon and Intel)
             platform: macos-latest
             args: --target universal-apple-darwin
             rust_targets: aarch64-apple-darwin,x86_64-apple-darwin
@@ -85,7 +85,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Dependencias de Linux (WebKitGTK, etc.)
+      - name: Linux dependencies (WebKitGTK, etc.)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -108,41 +108,41 @@ jobs:
           workspaces: './src-tauri -> target'
           key: ${{ matrix.rust_targets }}
 
-      - name: "📦 Instalar dependencias (pnpm)"
+      - name: "📦 Install dependencies (pnpm)"
         run: pnpm install --frozen-lockfile
 
-      - name: "🔨 Compilar la app (frontend + Rust + instaladores) y subir a la release"
+      - name: "🔨 Build the app (frontend + Rust + installers) and upload to the release"
         id: tauri
         uses: tauri-apps/tauri-action@v0
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          # Cuenta de Looma (valores PÚBLICOS; se definen en Settings → Secrets and variables → Actions → Variables)
+          # Looma account (PUBLIC values; set them in Settings → Secrets and variables → Actions → Variables)
           VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
           VITE_SUPABASE_PUBLISHABLE_KEY: ${{ vars.VITE_SUPABASE_PUBLISHABLE_KEY }}
         with:
           tagName: ${{ needs.prepare.outputs.tag }}
           releaseName: ${{ needs.prepare.outputs.name }}
           releaseBody: |
-            ## Descargas
+            ## Downloads
 
-            | Sistema | Archivo |
+            | System | File |
             |---|---|
-            | Windows 10/11 | `*-setup.exe` (recomendado) o `*.msi` |
-            | macOS (Apple Silicon e Intel) | `*_universal.dmg` |
-            | Linux | `*.AppImage` (cualquier distro), `*.deb` (Debian/Ubuntu) o `*.rpm` (Fedora/openSUSE) |
-            | **Portable** (sin instalar, sin IA) | `Looma-Docs-portable-*` (Windows `.zip`, Linux AppImage, macOS `.zip`) |
+            | Windows 10/11 | `*-setup.exe` (recommended) or `*.msi` |
+            | macOS (Apple Silicon and Intel) | `*_universal.dmg` |
+            | Linux | `*.AppImage` (any distro), `*.deb` (Debian/Ubuntu) or `*.rpm` (Fedora/openSUSE) |
+            | **Portable** (no install, no AI) | `Looma-Docs-portable-*` (Windows `.zip`, Linux AppImage, macOS `.zip`) |
 
-            **macOS:** si dice que la app está dañada o de un desarrollador no identificado, haz clic derecho → Abrir,
-            o ejecuta `xattr -cr "/Applications/Looma Docs.app"` (la app aún no está firmada con un certificado de Apple).
+            **macOS:** if it says the app is damaged or from an unidentified developer, right-click → Open,
+            or run `xattr -cr "/Applications/Looma Docs.app"` (the app is not signed with an Apple certificate yet).
 
             **Linux AppImage:** `chmod +x Looma*.AppImage && ./Looma*.AppImage`
 
-            Compilación automática del commit `${{ github.sha }}`.
+            Automatic build of commit `${{ github.sha }}`.
           releaseDraft: false
           prerelease: ${{ needs.prepare.outputs.prerelease == 'true' }}
           args: ${{ matrix.args }}
 
-      - name: "📋 Resumen de la compilación"
+      - name: "📋 Build summary"
         if: always()
         shell: bash
         env:
@@ -150,27 +150,27 @@ jobs:
         run: |
           {
             echo "### ${{ matrix.label }}"
-            echo "Versión ${{ needs.prepare.outputs.version }} · etiqueta `${{ needs.prepare.outputs.tag }}`"
+            echo "Version ${{ needs.prepare.outputs.version }} · tag `${{ needs.prepare.outputs.tag }}`"
             echo
-            echo "Instaladores generados:"
+            echo "Installers generated:"
             node scripts/list-artifacts.mjs "$ARTIFACTS"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # Versión PORTABLE: sin instalador, sin IA / MCP / claves API (la característica «ai» de Rust ni se compila).
+  # PORTABLE edition: no installer, no AI / MCP / API keys (the Rust "ai" feature is not even compiled).
   portable:
-    name: "4 · Versión portable · ${{ matrix.label }}"
+    name: "4 · Portable edition · ${{ matrix.label }}"
     needs: [prepare, tests, build]
     strategy:
       fail-fast: false
       matrix:
         include:
-          - label: Windows (x64, .zip con .exe)
+          - label: Windows (x64, .zip with .exe)
             platform: windows-latest
             kind: windows
           - label: Linux (x64, AppImage)
             platform: ubuntu-22.04
             kind: linux
-          - label: macOS (Apple Silicon, .app en .zip)
+          - label: macOS (Apple Silicon, .app in .zip)
             platform: macos-latest
             kind: macos
     runs-on: ${{ matrix.platform }}
@@ -185,7 +185,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Dependencias de Linux (WebKitGTK, etc.)
+      - name: Linux dependencies (WebKitGTK, etc.)
         if: runner.os == 'Linux'
         run: |
           sudo apt-get update
@@ -205,10 +205,10 @@ jobs:
           workspaces: './src-tauri -> target'
           key: portable-${{ matrix.kind }}
 
-      - name: "📦 Instalar dependencias (pnpm)"
+      - name: "📦 Install dependencies (pnpm)"
         run: pnpm install --frozen-lockfile
 
-      - name: "🔨 Compilar edición portable (sin IA/MCP)"
+      - name: "🔨 Build the portable edition (no AI/MCP)"
         run: |
           case "${{ matrix.kind }}" in
             windows) pnpm tauri build --no-bundle -- --no-default-features ;;
@@ -216,26 +216,26 @@ jobs:
             macos)   pnpm tauri build --bundles app --target aarch64-apple-darwin -- --no-default-features ;;
           esac
 
-      - name: "📦 Empaquetar"
+      - name: "📦 Package"
         id: pack
         run: |
           mkdir -p dist-portable
           VERSION="${{ needs.prepare.outputs.version }}"
-          cat > dist-portable/LEEME.txt <<'TXT'
-          Looma Docs · versión portable
-          ------------------------------
-          Ejecuta la aplicación directamente: no se instala nada y puedes llevarla en una USB.
-          Todos los datos (diccionario personal, ajustes) se guardan en la carpeta LoomaData,
-          junto al programa. Esta edición NO incluye asistente de IA, servidores MCP ni claves API.
-          Windows: necesita Microsoft Edge WebView2 (ya viene con Windows 11 y Windows 10 actualizado).
+          cat > dist-portable/README.txt <<'TXT'
+          Looma Docs · portable edition
+          -----------------------------
+          Run the application directly: nothing is installed and you can carry it on a USB drive.
+          All data (personal dictionary, settings) is stored in the LoomaData folder next to
+          the program. This edition does NOT include the AI assistant, MCP servers or API keys.
+          Windows: requires Microsoft Edge WebView2 (already included with Windows 11 and up-to-date Windows 10).
           TXT
           case "${{ matrix.kind }}" in
             windows)
               OUT="Looma-Docs-portable-${VERSION}-windows-x64.zip"
               mkdir -p stage/Looma-Docs-portable
               cp src-tauri/target/release/looma-docs.exe "stage/Looma-Docs-portable/Looma Docs.exe"
-              echo "Modo portable: este archivo hace que Looma Docs guarde sus datos junto al programa." > stage/Looma-Docs-portable/portable.txt
-              cp dist-portable/LEEME.txt stage/Looma-Docs-portable/
+              echo "Portable mode: this file makes Looma Docs store its data next to the program." > stage/Looma-Docs-portable/portable.txt
+              cp dist-portable/README.txt stage/Looma-Docs-portable/
               (cd stage && 7z a -tzip "../dist-portable/$OUT" Looma-Docs-portable >/dev/null)
               ;;
             linux)
@@ -251,34 +251,34 @@ jobs:
           echo "name=$OUT" >> "$GITHUB_OUTPUT"
           ls -la dist-portable
 
-      - name: "⬆️ Subir a la release"
+      - name: "⬆️ Upload to the release"
         run: gh release upload "${{ needs.prepare.outputs.tag }}" "${{ steps.pack.outputs.file }}" --clobber --repo "${{ github.repository }}"
 
-      - name: "📋 Resumen"
+      - name: "📋 Summary"
         if: always()
         run: |
           {
             echo "### Portable · ${{ matrix.label }}"
-            echo "Archivo: \`${{ steps.pack.outputs.name }}\` (sin IA/MCP/claves API; datos junto al programa)"
+            echo "File: \`${{ steps.pack.outputs.name }}\` (no AI/MCP/API keys; data next to the program)"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # Avisa a la web (Boxode/LoomaOne) para que actualice sus botones de descarga, tamaños, hashes y
-  # versión. Solo en versiones estables (etiqueta v*) y cuando ya están TODOS los archivos subidos.
-  # Requiere el secreto SITE_DISPATCH_TOKEN (token fine-grained con Contents: read/write sobre LoomaOne).
+  # Notifies the website (Boxode/LoomaOne) so it updates its download buttons, sizes, hashes and
+  # version. Only for stable releases (v* tag) and once ALL the files are uploaded.
+  # Requires the SITE_DISPATCH_TOKEN secret (fine-grained token with Contents: read/write on LoomaOne).
   notify-site:
-    name: "5 · Avisar a la web de la nueva versión"
+    name: "5 · Notify the website of the new version"
     needs: [prepare, build, portable]
     if: ${{ startsWith(github.ref, 'refs/tags/v') }}
     runs-on: ubuntu-latest
     steps:
-      - name: Enviar aviso app-release
+      - name: Send app-release notification
         env:
           GH_TOKEN: ${{ secrets.SITE_DISPATCH_TOKEN }}
           VERSION: ${{ needs.prepare.outputs.version }}
           TAG: ${{ needs.prepare.outputs.tag }}
         run: |
           if [ -z "$GH_TOKEN" ]; then
-            echo "::error::Falta el secreto SITE_DISPATCH_TOKEN (Settings → Secrets and variables → Actions)."
+            echo "::error::Missing the SITE_DISPATCH_TOKEN secret (Settings → Secrets and variables → Actions)."
             exit 1
           fi
           gh api repos/Boxode/LoomaOne/dispatches --method POST \
@@ -288,14 +288,14 @@ jobs:
             -f "client_payload[tag]=$TAG" \
             -f "client_payload[repo]=$GITHUB_REPOSITORY"
 
-  # Conserva solo las 10 pre-releases más recientes para no llenar la pestaña Releases.
+  # Keeps only the 10 most recent pre-releases so the Releases tab does not fill up.
   cleanup:
-    name: "6 · Limpiar compilaciones antiguas"
+    name: "6 · Clean up old builds"
     needs: [build, portable]
     if: ${{ !startsWith(github.ref, 'refs/tags/') }}
     runs-on: ubuntu-latest
     steps:
-      - name: Borrar pre-releases build-* antiguas
+      - name: Delete old build-* pre-releases
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           GH_REPO: ${{ github.repository }}

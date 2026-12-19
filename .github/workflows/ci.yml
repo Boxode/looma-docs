@@ -1,8 +1,8 @@
-name: Tests y seguridad
+name: Tests and security
 
-# Cada grupo de tests es un paso (o trabajo) con nombre propio, así en la pestaña Actions se ve
-# exactamente qué se está comprobando; además cada trabajo deja una tabla con TODOS los tests en "Summary".
-# release.yml lo invoca con `workflow_call`: si falla, no se compila ni se publica nada.
+# Every test group is its own step (or job) with a descriptive name, so the Actions tab shows
+# exactly what is being checked; each job also leaves a table with ALL the tests in "Summary".
+# release.yml calls this workflow with `workflow_call`: if it fails, nothing is built or published.
 on:
   pull_request:
   push:
@@ -18,8 +18,8 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  tipos:
-    name: "1 · Comprobación de tipos (TypeScript)"
+  types:
+    name: "1 · Type check (TypeScript)"
     runs-on: ubuntu-22.04
     timeout-minutes: 10
     steps:
@@ -32,7 +32,7 @@ jobs:
         run: pnpm run typecheck
 
   frontend:
-    name: "2 · Tests del frontend (Vitest)"
+    name: "2 · Frontend tests (Vitest)"
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
@@ -41,47 +41,47 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - name: "🛡️ Seguridad · sanitizador de HTML (XSS, javascript:, estilos remotos)"
+      - name: "🛡️ Security · HTML sanitizer (XSS, javascript:, remote styles)"
         if: always()
         run: pnpm exec vitest run tests/security.htmlSanitizer.test.ts --reporter=verbose
-      - name: "🔎 Seguridad · auditoría estática (CSP, capacidades, secretos, eval, workflows)"
+      - name: "🔎 Security · static audit (CSP, capabilities, secrets, eval, workflows)"
         if: always()
         run: pnpm exec vitest run tests/repo.security.static.test.ts --reporter=verbose
-      - name: "✍️ Ortografía · sugerencias de nivel Word y rendimiento"
+      - name: "✍️ Spell checking · Word-level suggestions and performance"
         if: always()
         run: pnpm exec vitest run tests/spellcheck.suggestions.test.ts tests/dictionary.lookup.test.ts --reporter=verbose
-      - name: "📄 Plantillas · las 15 plantillas en español e inglés"
+      - name: "📄 Templates · all 15 templates in Spanish and English"
         if: always()
         run: pnpm exec vitest run tests/catalog.integrity.test.ts --reporter=verbose
-      - name: "❓ Ayuda y atajos de teclado · integridad"
+      - name: "❓ Help and keyboard shortcuts · integrity"
         if: always()
         run: pnpm exec vitest run tests/help.shortcuts.integrity.test.ts --reporter=verbose
-      - name: "🤖 IA y MCP · agente, herramientas y configuración"
+      - name: "🤖 AI and MCP · agent, tools and configuration"
         if: always()
         run: pnpm exec vitest run tests/ai.agent.test.ts --reporter=verbose
-      - name: "🕘 Documentos recientes · datos corruptos"
+      - name: "🕘 Recent documents · corrupt data"
         if: always()
         run: pnpm exec vitest run tests/recentDocs.test.ts --reporter=verbose
-      - name: "👤 Cuenta de Looma · nombre de usuario vinculado a la cuenta (inicio/cierre de sesión)"
+      - name: "👤 Looma account · user name linked to the account (sign-in/sign-out)"
         if: always()
         run: pnpm exec vitest run tests/account.link.test.ts --reporter=verbose
-      - name: "📦 Edición portable · sin IA/MCP en interfaz, ayuda y tour"
+      - name: "📦 Portable edition · no AI/MCP in the UI, help and tour"
         if: always()
         run: pnpm exec vitest run tests/portable.edition.test.ts --reporter=verbose
-      - name: "📊 Resumen de todos los tests"
+      - name: "📊 Summary of all tests"
         if: always()
         run: |
           pnpm exec vitest run --reporter=json --outputFile=vitest-report.json || true
           node scripts/summarize-tests.mjs vitest vitest-report.json "Frontend (Vitest)"
-      - name: Build del frontend (vite build)
+      - name: Frontend build (vite build)
         run: pnpm exec vite build
-      - name: "📦 Build de la edición portable: el paquete no debe contener código de IA/MCP"
+      - name: "📦 Portable edition build: the bundle must not contain AI/MCP code"
         run: |
           VITE_LOOMA_EDITION=portable pnpm exec vite build
           node scripts/check-portable-bundle.mjs
 
   rust:
-    name: "3 · Tests de Rust (${{ matrix.os }})"
+    name: "3 · Rust tests (${{ matrix.os }})"
     runs-on: ${{ matrix.os }}
     timeout-minutes: 45
     strategy:
@@ -94,61 +94,61 @@ jobs:
         working-directory: src-tauri
     steps:
       - uses: actions/checkout@v4
-      - name: Dependencias de Linux (WebKitGTK, etc.)
+      - name: Linux dependencies (WebKitGTK, etc.)
         if: runner.os == 'Linux'
         working-directory: .
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
             libgtk-3-dev libssl-dev libxdo-dev xdg-utils file
-      # Node hace falta: las pruebas de MCP lanzan servidores de ejemplo escritos en Node.
+      # Node is required: the MCP tests launch sample servers written in Node.
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - uses: dtolnay/rust-toolchain@stable
         with: { components: clippy }
       - uses: swatinem/rust-cache@v2
         with: { workspaces: './src-tauri -> target' }
-      - name: Compilar los tests
+      - name: Build the tests
         run: cargo test --lib --no-run
-      - name: "🛡️ Seguridad · lector .docx hostil (bombas ZIP, XML anidado, fuzz, archivos truncados)"
+      - name: "🛡️ Security · hostile .docx reader (ZIP bombs, nested XML, fuzzing, truncated files)"
         if: always()
         run: set -o pipefail; cargo test --lib engine::security_tests -- --test-threads=1 2>&1 | tee rust-security.txt
-      - name: "🛡️ Seguridad · rutas de archivo y límites de tamaño"
+      - name: "🛡️ Security · file paths and size limits"
         if: always()
         run: set -o pipefail; cargo test --lib commands::fs -- --test-threads=1 2>&1 | tee rust-fs.txt
-      - name: "👤 Cuenta · URLs externas permitidas y retorno OAuth por puerto local"
+      - name: "👤 Account · allowed external URLs and OAuth return on a local port"
         if: always()
         run: set -o pipefail; cargo test --lib commands::account -- --test-threads=1 2>&1 | tee rust-account.txt
-      - name: "🛡️ Seguridad · validación de comandos MCP (inyección)"
+      - name: "🛡️ Security · MCP command validation (injection)"
         if: always()
         run: set -o pipefail; cargo test --lib command_validation_tests -- --test-threads=1 2>&1 | tee rust-cmd.txt
-      - name: "🔌 MCP · cliente stdio/HTTP, sesiones y tiempos de espera"
+      - name: "🔌 MCP · stdio/HTTP client, sessions and timeouts"
         if: always()
-        run: set -o pipefail; cargo test --lib commands::mcp_client::e2e_tests commands::mcp_client::tests -- --test-threads=1 2>&1 | tee rust-mcp.txt || cargo test --lib commands::mcp_client -- --test-threads=1 2>&1 | tee rust-mcp.txt
-      - name: "🤖 IA · formatos de OpenAI, Anthropic y Gemini + servidor simulado"
+        run: set -o pipefail; cargo test --lib commands::mcp_client -- --test-threads=1 2>&1 | tee rust-mcp.txt
+      - name: "🤖 AI · OpenAI, Anthropic and Gemini formats + mock server"
         if: always()
         run: set -o pipefail; cargo test --lib commands::ai_agent -- --test-threads=1 2>&1 | tee rust-ai.txt
-      - name: "✍️ Ortografía · corrector y motor de sugerencias"
+      - name: "✍️ Spell checking · checker and suggestion engine"
         if: always()
         run: set -o pipefail; cargo test --lib commands::spell -- --test-threads=1 2>&1 | tee rust-spell.txt
-      - name: "📐 Motor de documentos · lectura, maquetación, tablas y escritura"
+      - name: "📐 Document engine · reading, layout, tables and writing"
         if: always()
         run: 'set -o pipefail; cargo test --lib engine:: -- --test-threads=1 --skip security_tests 2>&1 | tee rust-engine.txt'
-      - name: "📦 Edición portable · se compila y pasa los tests SIN el código de IA"
+      - name: "📦 Portable edition · builds and passes the tests WITHOUT the AI code"
         if: always()
         run: set -o pipefail; cargo test --lib --no-default-features -- --test-threads=1 2>&1 | tee rust-portable.txt
-      - name: "📊 Resumen de todos los tests"
+      - name: "📊 Summary of all tests"
         if: always()
         run: |
           cargo test --lib -- --test-threads=1 2>&1 | tee rust-all.txt || true
           node ../scripts/summarize-tests.mjs cargo rust-all.txt "Rust (${{ matrix.os }})"
-          node ../scripts/summarize-tests.mjs cargo rust-portable.txt "Rust edición portable (${{ matrix.os }})"
-      - name: "🔍 Clippy · errores de corrección"
+          node ../scripts/summarize-tests.mjs cargo rust-portable.txt "Rust portable edition (${{ matrix.os }})"
+      - name: "🔍 Clippy · correctness errors"
         if: runner.os == 'Linux'
         run: cargo clippy --lib -- -D clippy::correctness
 
   audit:
-    name: "4 · Auditoría de dependencias"
+    name: "4 · Dependency audit"
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     steps:
@@ -157,32 +157,32 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: pnpm }
       - run: pnpm install --frozen-lockfile
-      - name: "📦 Vulnerabilidades npm (producción)"
+      - name: "📦 npm vulnerabilities (production)"
         run: pnpm audit --prod --audit-level=high
       - uses: taiki-e/install-action@v2
         with: { tool: cargo-audit }
-      - name: "🦀 Vulnerabilidades Rust (RustSec)"
+      - name: "🦀 Rust vulnerabilities (RustSec)"
         working-directory: src-tauri
         run: cargo audit
 
-  resultado:
-    name: "✅ Resultado de los tests"
+  result:
+    name: "✅ Test result"
     if: always()
-    needs: [tipos, frontend, rust, audit]
+    needs: [types, frontend, rust, audit]
     runs-on: ubuntu-22.04
     steps:
-      - name: Resumen
+      - name: Summary
         run: |
           {
-            echo "## Resultado de la puerta de calidad"
+            echo "## Quality gate result"
             echo
-            echo "| Comprobación | Estado |"
+            echo "| Check | Status |"
             echo "|---|---|"
-            echo "| Tipos (TypeScript) | ${{ needs.tipos.result }} |"
+            echo "| Types (TypeScript) | ${{ needs.types.result }} |"
             echo "| Frontend (Vitest + build) | ${{ needs.frontend.result }} |"
-            echo "| Rust (Linux y Windows) | ${{ needs.rust.result }} |"
-            echo "| Auditoría de dependencias | ${{ needs.audit.result }} |"
+            echo "| Rust (Linux and Windows) | ${{ needs.rust.result }} |"
+            echo "| Dependency audit | ${{ needs.audit.result }} |"
           } >> "$GITHUB_STEP_SUMMARY"
-          if [ "${{ needs.tipos.result }}${{ needs.frontend.result }}${{ needs.rust.result }}${{ needs.audit.result }}" != "successsuccesssuccesssuccess" ]; then
-            echo "::error::Algún test falló: no se compilará ni publicará la aplicación."; exit 1
+          if [ "${{ needs.types.result }}${{ needs.frontend.result }}${{ needs.rust.result }}${{ needs.audit.result }}" != "successsuccesssuccesssuccess" ]; then
+            echo "::error::A test failed: the application will not be built or published."; exit 1
           fi
