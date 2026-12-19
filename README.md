@@ -10,6 +10,7 @@ Motor nativo en Rust, fidelidad `.docx`, corrector bilingüe y un asistente de I
 [![Última versión](https://img.shields.io/github/v/release/Boxode/looma-docs?display_name=tag&sort=semver&label=versi%C3%B3n&color=2F6BFF)](https://github.com/Boxode/looma-docs/releases/latest)
 [![Compilación](https://img.shields.io/github/actions/workflow/status/Boxode/looma-docs/release.yml?label=compilaci%C3%B3n)](https://github.com/Boxode/looma-docs/actions/workflows/release.yml)
 [![Tests y seguridad](https://img.shields.io/github/actions/workflow/status/Boxode/looma-docs/ci.yml?label=tests%20y%20seguridad)](https://github.com/Boxode/looma-docs/actions/workflows/ci.yml)
+[![Licencia](https://img.shields.io/badge/licencia-Apache%202.0-D22128)](LICENSE)
 ![Plataformas](https://img.shields.io/badge/plataformas-Windows%20%C2%B7%20macOS%20%C2%B7%20Linux-1f2937)
 ![Tauri 2](https://img.shields.io/badge/Tauri-2-24C8DB?logo=tauri&logoColor=white)
 ![Rust](https://img.shields.io/badge/Rust-motor%20nativo-000000?logo=rust&logoColor=white)
@@ -28,7 +29,7 @@ Motor nativo en Rust, fidelidad `.docx`, corrector bilingüe y un asistente de I
 
 ## Resumen ejecutivo
 
-Looma Docs es el procesador de textos de la suite **Looma One**. Está construido sobre un motor de documentos
+Looma Docs es el procesador de textos de código abierto de la suite **Looma One**. Está construido sobre un motor de documentos
 propio escrito en **Rust** y una interfaz en **React**, empaquetados con **Tauri v2** en una aplicación de escritorio
 ligera, sin Electron.
 
@@ -200,11 +201,11 @@ Para firmar y notarizar, añade los secretos de Tauri (`APPLE_CERTIFICATE`, `APP
 
 ## Licencia y marca
 
-Looma Docs es **gratuito** para uso personal, educativo y profesional, sin suscripciones. Los términos completos
-están en [`src-tauri/installer/LICENSE.rtf`](src-tauri/installer/LICENSE.rtf) y se muestran al instalar.
+Looma Docs es software libre, publicado bajo la [**Licencia Apache 2.0**](LICENSE). Puedes usarlo, modificarlo y
+distribuirlo, también con fines comerciales, conforme a sus términos. Consulta también [NOTICE](NOTICE).
 
-Looma, Looma One, Looma Docs, sus logotipos y su diseño visual son propiedad de Looma. Los diccionarios de ortografía
-incluyen sus propias licencias en [`public/dict`](public/dict).
+Las marcas Looma, Looma One y Looma Docs, sus logotipos y su diseño visual son propiedad de Looma, y la licencia no concede
+permiso para usarlas. Los diccionarios de ortografía incluyen sus propias licencias en [`public/dict`](public/dict).
 
 ---
 
@@ -212,7 +213,7 @@ incluyen sus propias licencias en [`public/dict`](public/dict).
 
 **Looma Docs** forma parte de [**Looma One**](https://getlooma.one), la suite de oficina con una memoria compartida.
 
-<sub>© 2026 Looma. Todos los derechos reservados sobre la marca.</sub>
+<sub>© 2026 Looma · Licencia Apache 2.0 · Las marcas Looma son propiedad de Looma.</sub>
 
 </div>
 
@@ -225,6 +226,7 @@ spell checker, and offers an optional AI assistant: bring your own API key (Gemi
 OpenAI-compatible service such as Ollama), run a local model, or connect MCP servers. A **portable edition** is built
 without any AI code.
 
+- **License:** Apache 2.0 (open source).
 - **Privacy:** documents are processed locally. They leave your device only if you configure an external AI provider or MCP server.
 - **Platforms:** Windows 10/11, macOS 13.3+ (Apple Silicon and Intel), and 64-bit Linux.
 - **Status:** version 0.1.0, an early release.

@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "type": "module",
   "description": "Procesador de textos de escritorio profesional desarrollado con Rust y React",
+  "license": "Apache-2.0",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",

@@ -33,7 +33,7 @@
     "targets": "all",
     "publisher": "Looma",
     "copyright": "© 2026 Looma. Todos los derechos reservados.",
-    "license": "Proprietary",
+    "license": "Apache-2.0",
     "licenseFile": "installer/LICENSE.rtf",
     "category": "Productivity",
     "shortDescription": "Procesador de textos de escritorio de alto rendimiento impulsado por Rust.",
