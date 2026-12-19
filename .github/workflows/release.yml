@@ -1,10 +1,12 @@
 name: Build and release
 
 # - Tests run before building (ci.yml): if they fail, nothing is published.
-# - Every push to main/master builds Windows, macOS (universal: Apple Silicon and Intel) and Linux
-#   and publishes a test pre-release called "build-N" on the Releases tab.
-# - Pushing a v* tag (e.g. v0.1.0) publishes a stable release.
-# - With a v* tag, once everything is uploaded it notifies the website so it can update its downloads (notify-site).
+# - Every push to main/master builds Windows, macOS (universal: Apple Silicon and Intel) and Linux.
+# - If the version in src-tauri/tauri.conf.json has no v<version> tag yet, that build is a STABLE release:
+#   the tag is created automatically and the website is notified so it can update its downloads (notify-site).
+#   So publishing a release is just bumping the version (tauri.conf.json, package.json, Cargo.toml) and pushing.
+# - Otherwise it publishes a test pre-release called "build-N" on the Releases tab.
+# - Pushing a v* tag by hand still works and publishes a stable release too.
 # - It can also be launched manually from the Actions tab.
 on:
   push:
@@ -38,12 +40,16 @@ jobs:
       name: ${{ steps.meta.outputs.name }}
       prerelease: ${{ steps.meta.outputs.prerelease }}
       version: ${{ steps.meta.outputs.version }}
+      stable: ${{ steps.meta.outputs.stable }}
     steps:
       - uses: actions/checkout@v4
       - id: meta
         shell: bash
         run: |
           VERSION=$(node -p "require('./src-tauri/tauri.conf.json').version")
+          PKG=$(node -p "require('./package.json').version")
+          CARGO=$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -n 1)
+          STABLE=false
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
             # The tag must be exactly v<version in tauri.conf.json>: the installers are named
             # with that version and the website links to them using the tag.
@@ -51,14 +57,29 @@ jobs:
               echo "::error::Tag ${GITHUB_REF_NAME} does not match version ${VERSION} in src-tauri/tauri.conf.json (it should be v${VERSION}). Update the version (tauri.conf.json, package.json and Cargo.toml) or fix the tag."
               exit 1
             fi
-            echo "tag=${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
-            echo "name=Looma Docs ${GITHUB_REF_NAME}" >> "$GITHUB_OUTPUT"
+            STABLE=true
+            TAG="${GITHUB_REF_NAME}"
+          elif [[ "$GITHUB_REF" == refs/heads/main || "$GITHUB_REF" == refs/heads/master ]] \
+               && ! git ls-remote --exit-code --tags origin "refs/tags/v${VERSION}" >/dev/null 2>&1; then
+            # A version that has never been released: publish it as stable and create its tag.
+            STABLE=true
+            TAG="v${VERSION}"
+          fi
+          if [[ "$STABLE" == "true" ]]; then
+            # The three files must agree, otherwise the installers and the tag would disagree.
+            if [[ "$PKG" != "$VERSION" || "$CARGO" != "$VERSION" ]]; then
+              echo "::error::Versions do not agree: tauri.conf.json=${VERSION}, package.json=${PKG}, Cargo.toml=${CARGO}. Make them identical before releasing."
+              exit 1
+            fi
+            echo "tag=${TAG}" >> "$GITHUB_OUTPUT"
+            echo "name=Looma Docs ${TAG}" >> "$GITHUB_OUTPUT"
             echo "prerelease=false" >> "$GITHUB_OUTPUT"
           else
             echo "tag=build-${GITHUB_RUN_NUMBER}" >> "$GITHUB_OUTPUT"
             echo "name=Looma Docs · build ${GITHUB_RUN_NUMBER} (${GITHUB_SHA::7})" >> "$GITHUB_OUTPUT"
             echo "prerelease=true" >> "$GITHUB_OUTPUT"
           fi
+          echo "stable=${STABLE}" >> "$GITHUB_OUTPUT"
           echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
 
   build:
@@ -263,12 +284,12 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   # Notifies the website (Boxode/LoomaOne) so it updates its download buttons, sizes, hashes and
-  # version. Only for stable releases (v* tag) and once ALL the files are uploaded.
+  # version. Only for stable releases and once ALL the files are uploaded.
   # Requires the SITE_DISPATCH_TOKEN secret (fine-grained token with Contents: read/write on LoomaOne).
   notify-site:
     name: "5 · Notify the website of the new version"
     needs: [prepare, build, portable]
-    if: ${{ startsWith(github.ref, 'refs/tags/v') }}
+    if: ${{ needs.prepare.outputs.stable == 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Send app-release notification
@@ -292,7 +313,7 @@ jobs:
   cleanup:
     name: "6 · Clean up old builds"
     needs: [build, portable]
-    if: ${{ !startsWith(github.ref, 'refs/tags/') }}
+    if: ${{ needs.prepare.outputs.stable != 'true' }}
     runs-on: ubuntu-latest
     steps:
       - name: Delete old build-* pre-releases

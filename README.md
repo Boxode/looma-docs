@@ -259,19 +259,17 @@ uses; never use the `service_role` key.
 The [`release.yml`](.github/workflows/release.yml) workflow builds Windows, macOS (universal) and Linux, plus the
 portable editions, with GitHub Actions:
 
-- **Every push to `main`** publishes a `build-N` pre-release (the latest 10 are kept). The website is not notified.
-- **A stable release:** bump the version in `src-tauri/tauri.conf.json`, `package.json` and `src-tauri/Cargo.toml`, and
-  create a tag that is exactly `v` plus that version:
-
-  ```bash
-  git tag v0.1.0
-  git push origin v0.1.0
-  ```
-
-  If the tag does not match the version in `tauri.conf.json`, the workflow stops before building.
+- **Releasing is just bumping the version.** Set the same new version in `src-tauri/tauri.conf.json`, `package.json`
+  and `src-tauri/Cargo.toml`, and push to `main`. If no `v<version>` tag exists yet, that build is a **stable release**:
+  the tag is created automatically, the release is published and the website is notified. If the three files do not
+  agree on the version, the workflow stops before building.
+- **Every other push to `main`** publishes a `build-N` pre-release (the latest 10 are kept). The website is not notified.
+- **Pushing a `v*` tag by hand** still works. The tag must be exactly `v` plus the version in `tauri.conf.json`.
 - When a stable release finishes, the `notify-site` job notifies the website ([`Boxode/LoomaOne`](https://github.com/Boxode/LoomaOne)),
   which updates its download buttons, sizes, hashes and version on its own. It requires the `SITE_DISPATCH_TOKEN` secret.
 - It can also be launched manually from *Actions → Build and release → Run workflow*.
+
+Pushes that only change Markdown files, `docs/` or `.gitignore` do not trigger a build.
 
 One-time requirement: in *Settings → Actions → General → Workflow permissions*, choose **Read and write permissions**.
 
