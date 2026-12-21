@@ -29,6 +29,13 @@ pub fn run() {
     #[cfg(feature = "ai")]
     let builder = builder.manage(LocalAiState::default()).invoke_handler(tauri::generate_handler![
             open_external_url,
+            looma_one_installed,
+            looma_gateway_available,
+            open_looma_one,
+            startup_file,
+            suite_recent_touch,
+            suite_recent_forget,
+            looma_one_account,
             account_oauth_listen,
             minimize_window,
             toggle_maximize_window,
@@ -77,6 +84,7 @@ pub fn run() {
             mcp_disconnect_server,
             ai_suggest_inline,
             local_ai_get_status,
+            local_ai_refresh_catalog,
             local_ai_install_and_start,
             local_ai_stop,
             local_ai_delete_model
@@ -86,6 +94,12 @@ pub fn run() {
     #[cfg(not(feature = "ai"))]
     let builder = builder.invoke_handler(tauri::generate_handler![
             open_external_url,
+            looma_one_installed,
+            open_looma_one,
+            startup_file,
+            suite_recent_touch,
+            suite_recent_forget,
+            looma_one_account,
             account_oauth_listen,
             minimize_window,
             toggle_maximize_window,

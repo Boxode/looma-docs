@@ -158,6 +158,9 @@ impl McpSession {
     /// Abre la conexión y completa el apretón de manos MCP.
     pub fn open(server: &McpServerConfig) -> Result<Self, String> {
         let fp = fingerprint(server);
+        // Servidor compartido desde Looma One: URL del gateway local + token de Docs (se resuelve aquí, nunca se guarda).
+        let resolved = crate::commands::looma_gateway::resolve_mcp(server)?;
+        let server = &resolved;
         let mut session = if server.transport == "stdio" {
             Self::spawn_stdio(server, fp)?
         } else {

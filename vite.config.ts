@@ -2,8 +2,10 @@ import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
+import fs from 'node:fs';
 
 // Edición portable (VITE_LOOMA_EDITION=portable): el código de IA/MCP se sustituye por un stub inerte.
+const appVersion: string = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, './src-tauri/tauri.conf.json'), 'utf8')).version;
 const portable = process.env.VITE_LOOMA_EDITION === 'portable';
 const stub = path.resolve(import.meta.dirname, './src/config/aiStub.ts');
 
@@ -11,6 +13,7 @@ const stub = path.resolve(import.meta.dirname, './src/config/aiStub.ts');
 export default defineConfig({
   base: './',
   plugins: [react(), tailwindcss()],
+  define: { __APP_VERSION__: JSON.stringify(appVersion) },
   resolve: {
     alias: [
       ...(portable

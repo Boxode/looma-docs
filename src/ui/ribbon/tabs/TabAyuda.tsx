@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useDocumentStore } from '@/store';
 import { InstrumentGroup } from '../ResponsiveInstrumentDeck';
+import { APP_VERSION } from '@/config/update';
 import {
   Question as HelpCircle,
   Headset as Headphones,
@@ -184,7 +185,7 @@ export const TabAyuda: React.FC = () => {
           {openMenu === 'whatsNew' && (
             <div className="absolute top-full right-0 mt-1 bg-white border border-neutral-300 shadow-2xl rounded-xl p-3 z-50 w-72 text-xs space-y-1.5 animate-dropdown">
               <div className="font-semibold text-office-blue border-b border-neutral-200 pb-1">
-                Novedades de Looma Docs v0.1.0
+                Novedades de Looma Docs v{APP_VERSION}
               </div>
               <ul className="list-disc pl-4 space-y-1 text-[11px] text-neutral-700">
                 <li>11 pestañas de la Cinta de Opciones 100% operativas.</li>

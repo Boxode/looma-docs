@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { invoke } from '@tauri-apps/api/core';
 import { useAccountStore, useDocumentStore } from '@/store';
 import { openWeb } from '@/services/account/accountService';
 import { WEB_FORGOT_PASSWORD_URL, WEB_SIGNUP_URL } from '@/config/account';
@@ -18,14 +19,14 @@ const btnCls =
 
 /** Inicio de sesión con la cuenta de Looma (la misma de la web). El nombre de usuario pasa a ser el de la cuenta. */
 export const LoomaAccountCard: React.FC<{ onSignedIn?: () => void }> = ({ onSignedIn }) => {
-  const { configured, ready, user, busy, error, signInWithPassword, signInWithProvider, signOut, clearError } = useAccountStore();
+  const { configured, ready, user, loomaOne, busy, error, signInWithPassword, signInWithProvider, signOut, clearError } = useAccountStore();
   const en = useDocumentStore((s) => s.uiLanguage) === 'en';
   const t = (es: string, enText: string) => (en ? enText : es);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPw, setShowPw] = useState(false);
 
-  if (!configured) {
+  if (!configured && !user && !loomaOne) {
     return (
       <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 text-xs text-slate-600 leading-relaxed">
         <div className="font-semibold text-slate-800 mb-1">{t('Cuenta de Looma', 'Looma account')}</div>
@@ -41,23 +42,56 @@ export const LoomaAccountCard: React.FC<{ onSignedIn?: () => void }> = ({ onSign
     return (
       <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/8 p-4 space-y-3">
         <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
+          {user.avatarUrl && <img src={user.avatarUrl} alt="" className="w-10 h-10 rounded-full object-cover shrink-0" />}
+          <div className="min-w-0 flex-1">
             <div className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
-              {t('Sesión iniciada · Cuenta de Looma', 'Signed in · Looma account')}
+              {user.shared ? t('Vinculada con Looma One', 'Linked with Looma One') : t('Sesión iniciada · Cuenta de Looma', 'Signed in · Looma account')}
             </div>
             <div className="text-sm font-bold text-slate-900 truncate mt-0.5">{user.name}</div>
             <div className="text-xs text-slate-600 truncate">{user.email}</div>
           </div>
-          <button type="button" onClick={() => void signOut()} className={btnCls}>
-            {t('Cerrar sesión', 'Sign out')}
-          </button>
+          {!user.shared && (
+            <button type="button" onClick={() => void signOut()} className={btnCls}>
+              {t('Cerrar sesión', 'Sign out')}
+            </button>
+          )}
         </div>
+        {user.shared && (
+          <p className="text-[11px] text-slate-600 leading-relaxed">
+            {t('Iniciaste sesión en Looma One y aquí ya estás vinculado: no hace falta iniciar sesión otra vez. Para cerrar sesión, hazlo en Looma One.', 'You signed in on Looma One and you are already linked here: no need to sign in again. To sign out, do it in Looma One.')}
+          </p>
+        )}
         <p className="text-[11px] text-slate-600 leading-relaxed">
           {t(
             'Tu nombre de usuario en Looma Docs es el de tu cuenta y se usa como autor de tus documentos. Al cerrar sesión volverás a tu nombre local.',
             'Your Looma Docs user name is your account name and is used as the author of your documents. When you sign out you go back to your local name.'
           )}
         </p>
+      </div>
+    );
+  }
+
+  // Con Looma One en el equipo no hay segundo inicio de sesión: se entra una sola vez, allí.
+  if (loomaOne) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-slate-50/70 p-4 space-y-3">
+        <div>
+          <div className="text-sm font-bold text-slate-900">{t('Inicia sesión en Looma One', 'Sign in on Looma One')}</div>
+          <p className="text-[11px] text-slate-600 leading-relaxed mt-0.5">
+            {t(
+              'Tu cuenta se inicia una sola vez, en Looma One, y esta app queda vinculada sola: tu nombre y tu foto aparecerán aquí sin escribir nada más.',
+              'You sign in once, on Looma One, and this app links itself: your name and photo will show up here with nothing else to type.'
+            )}
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void invoke('open_looma_one', { link: 'looma://open' }).catch(() => {})}
+          className="w-full h-9 rounded-lg looma-docs-gradient text-white text-xs font-semibold cursor-pointer hover:brightness-110"
+        >
+          {t('Abrir Looma One', 'Open Looma One')}
+        </button>
+        <p className="text-[11px] text-slate-500">{t('Al volver a esta ventana se actualiza sola.', 'This window updates by itself when you come back.')}</p>
       </div>
     );
   }

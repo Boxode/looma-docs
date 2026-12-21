@@ -409,6 +409,7 @@ fn http_error(provider: &AiProviderConfig, err: ureq::Error) -> String {
                 })
                 .unwrap_or_else(|| body.chars().take(260).collect());
             let hint = match code {
+                401 | 403 if provider.id == super::looma_gateway::PROVIDER_ID => " Looma One cambió o revocó el acceso de Docs; vuelve a intentarlo (si sigue, revisa «IA y MCP → Apps conectadas» en Looma One).",
                 401 | 403 => " Revisa la API Key del proveedor.",
                 404 => " Revisa el nombre del modelo y la URL base.",
                 429 => " Se alcanzó el límite de uso del proveedor; espera un momento o revisa tu plan.",
@@ -418,7 +419,9 @@ fn http_error(provider: &AiProviderConfig, err: ureq::Error) -> String {
         }
         ureq::Error::Transport(t) => {
             let msg = t.message().unwrap_or("error de red o tiempo de espera agotado");
-            if provider.id == "looma-local" {
+            if provider.id == super::looma_gateway::PROVIDER_ID {
+                "Looma One dejó de responder. Comprueba que sigue abierto (o elige otro proveedor).".to_string()
+            } else if provider.id == "looma-local" {
                 "La IA local no está iniciada. Abre «Modelos IA» y pulsa «Activar» en un modelo local.".to_string()
             } else if provider.base_url.contains("localhost") || provider.base_url.contains("127.0.0.1") {
                 format!("No se pudo conectar con {} en {} ({msg}). ¿El servidor local está en marcha?", provider.name, provider.base_url)
@@ -440,6 +443,9 @@ fn check_credentials(provider: &AiProviderConfig) -> Result<(), String> {
 }
 
 pub fn run_chat_step(provider: &AiProviderConfig, req: &ChatStepRequest) -> Result<ChatStepResponse, String> {
+    // «Looma One»: se convierte en un proveedor compatible con OpenAI que apunta al gateway local.
+    let resolved = super::looma_gateway::resolve(provider)?;
+    let provider = &resolved;
     check_credentials(provider)?;
     let agent = build_agent_with_timeouts(15, 120, 30);
     let base = provider.base_url.trim().trim_end_matches('/');
@@ -508,27 +514,45 @@ pub fn run_chat_step(provider: &AiProviderConfig, req: &ChatStepRequest) -> Resu
     })
 }
 
-pub fn active_provider() -> Result<AiProviderConfig, String> {
-    let cfg = load_config_disk();
-    cfg.providers
+/// Elige el proveedor a usar: el que la persona marcó o, si Looma One está abierto y no eligió otro a mano, el de Looma One.
+/// Devuelve también el proveedor «de respaldo» (el marcado) cuando se eligió Looma One automáticamente.
+pub fn pick_provider(cfg: &super::mcp::AiConfig, gateway_up: bool) -> Result<(AiProviderConfig, Option<AiProviderConfig>), String> {
+    let chosen = cfg
+        .providers
         .iter()
         .find(|p| p.id == cfg.active_provider_id)
         .or_else(|| cfg.providers.first())
         .cloned()
-        .ok_or_else(|| "No hay ningún proveedor IA configurado.".to_string())
+        .ok_or_else(|| "No hay ningún proveedor IA configurado.".to_string())?;
+    if cfg.auto_looma_one && gateway_up && chosen.vendor != super::looma_gateway::VENDOR {
+        if let Some(one) = cfg.providers.iter().find(|p| p.vendor == super::looma_gateway::VENDOR && p.enabled) {
+            return Ok((one.clone(), Some(chosen)));
+        }
+    }
+    Ok((chosen, None))
+}
+
+pub fn active_provider() -> Result<AiProviderConfig, String> {
+    let cfg = load_config_disk();
+    pick_provider(&cfg, super::looma_gateway::available()).map(|(p, _)| p)
 }
 
 #[tauri::command]
 pub async fn ai_chat_step(mut request: ChatStepRequest) -> Result<ChatStepResponse, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let provider = active_provider()?;
+        let cfg = load_config_disk();
+        let (provider, fallback) = pick_provider(&cfg, super::looma_gateway::available())?;
         if let Some(doc_id) = request.doc_id.clone() {
             let mut map = super::mcp::load_memory_map();
             let title = request.title.clone().unwrap_or_default();
             let mem = super::mcp::get_or_create_doc_memory(&mut map, &doc_id, &title, request.file_path.clone()).clone();
             request.system = format!("{}\n\n{}", super::mcp::build_memory_system_prompt(&mem, None), request.system);
         }
-        run_chat_step(&provider, &request)
+        match run_chat_step(&provider, &request) {
+            // Looma One estaba abierto pero no pudo responder (sin modelo, ocupado…): se sigue con el proveedor de siempre.
+            Err(_) if fallback.is_some() => run_chat_step(fallback.as_ref().unwrap(), &request),
+            other => other,
+        }
     })
     .await
     .map_err(|e| e.to_string())?
@@ -560,6 +584,7 @@ pub async fn ai_test_provider(provider: AiProviderConfig) -> Result<String, Stri
 #[tauri::command]
 pub async fn ai_list_models(provider: AiProviderConfig) -> Result<Vec<String>, String> {
     tauri::async_runtime::spawn_blocking(move || {
+        let provider = super::looma_gateway::resolve(&provider)?;
         if provider.vendor != "custom" && provider.api_key.trim().is_empty() {
             return Err(format!("Falta la API Key de {}.", provider.name));
         }
@@ -638,6 +663,50 @@ mod tests {
             base_url: "http://x".into(),
             enabled: true,
         }
+    }
+
+    fn cfg_with(active: &str, auto: bool) -> super::super::mcp::AiConfig {
+        let mut c = super::super::mcp::AiConfig::default();
+        c.active_provider_id = active.to_string();
+        c.auto_looma_one = auto;
+        c
+    }
+
+    #[test]
+    fn usa_looma_one_solo_si_esta_abierto_y_la_persona_no_eligio_otro() {
+        // Looma One abierto + modo automático: gana Looma One y queda el elegido como respaldo.
+        let (p, fallback) = pick_provider(&cfg_with("google", true), true).unwrap();
+        assert_eq!(p.vendor, "looma-one");
+        assert_eq!(fallback.unwrap().id, "google");
+        // Looma One cerrado: se usa el proveedor de siempre.
+        let (p, fallback) = pick_provider(&cfg_with("google", true), false).unwrap();
+        assert_eq!(p.id, "google");
+        assert!(fallback.is_none());
+        // La persona eligió otro a mano (modo automático apagado): se respeta aunque Looma One esté abierto.
+        let (p, fallback) = pick_provider(&cfg_with("anthropic", false), true).unwrap();
+        assert_eq!(p.id, "anthropic");
+        assert!(fallback.is_none());
+        // Si ya eligió Looma One, no hay respaldo que aplicar.
+        let (p, fallback) = pick_provider(&cfg_with("looma-one", true), true).unwrap();
+        assert_eq!(p.vendor, "looma-one");
+        assert!(fallback.is_none());
+    }
+
+    #[test]
+    fn un_proveedor_looma_one_desactivado_no_se_impone() {
+        let mut c = cfg_with("google", true);
+        for p in c.providers.iter_mut().filter(|p| p.vendor == "looma-one") {
+            p.enabled = false;
+        }
+        let (p, _) = pick_provider(&c, true).unwrap();
+        assert_eq!(p.id, "google");
+    }
+
+    #[test]
+    fn la_configuracion_antigua_sin_el_campo_arranca_en_automatico() {
+        let json = r#"{"activeProviderId":"google","copilotEnabled":true,"useMcpInSuggestions":true,"providers":[],"mcpServers":[]}"#;
+        let c: super::super::mcp::AiConfig = serde_json::from_str(json).unwrap();
+        assert!(c.auto_looma_one);
     }
 
     fn sample_request() -> ChatStepRequest {

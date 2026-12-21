@@ -65,6 +65,12 @@ jobs:
       - name: "👤 Looma account · user name linked to the account (sign-in/sign-out)"
         if: always()
         run: pnpm exec vitest run tests/account.link.test.ts --reporter=verbose
+      - name: "🔔 Updates · versioning, GitHub query and notice (download / Looma One)"
+        if: always()
+        run: pnpm exec vitest run tests/update.versioning.test.ts tests/update.store.test.ts --reporter=verbose
+      - name: "🧠 Local AI · model catalog and per-PC grouping"
+        if: always()
+        run: pnpm exec vitest run tests/local.models.test.ts --reporter=verbose
       - name: "📦 Portable edition · no AI/MCP in the UI, help and tour"
         if: always()
         run: pnpm exec vitest run tests/portable.edition.test.ts --reporter=verbose
@@ -119,6 +125,12 @@ jobs:
       - name: "👤 Account · allowed external URLs and OAuth return on a local port"
         if: always()
         run: set -o pipefail; cargo test --lib commands::account -- --test-threads=1 2>&1 | tee rust-account.txt
+      - name: "🔔 Looma One · only allowed looma:// links"
+        if: always()
+        run: set -o pipefail; cargo test --lib commands::looma_one -- --test-threads=1 2>&1 | tee rust-looma-one.txt
+      - name: "🧠 Local AI · hardware recommendation, catalog validation and engine lookup"
+        if: always()
+        run: set -o pipefail; cargo test --lib commands::local_ -- --test-threads=1 2>&1 | tee rust-local-ai.txt
       - name: "🛡️ Security · MCP command validation (injection)"
         if: always()
         run: set -o pipefail; cargo test --lib command_validation_tests -- --test-threads=1 2>&1 | tee rust-cmd.txt

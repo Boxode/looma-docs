@@ -3,7 +3,7 @@ import { invoke } from '@tauri-apps/api/core';
 export interface AiProviderConfig {
   id: string;
   name: string;
-  vendor: 'google' | 'anthropic' | 'openai' | 'grok' | 'custom';
+  vendor: 'google' | 'anthropic' | 'openai' | 'grok' | 'custom' | 'looma-one';
   apiKey: string;
   model: string;
   baseUrl: string;
@@ -23,6 +23,8 @@ export interface McpServerConfig {
 
 export interface AiConfig {
   activeProviderId: string;
+  /** Con Looma One abierto, la IA usa su motor compartido sin elegirlo. Se apaga al elegir a mano otro proveedor. */
+  autoLoomaOne?: boolean;
   copilotEnabled: boolean;
   useMcpInSuggestions: boolean;
   providers: AiProviderConfig[];
@@ -119,17 +121,34 @@ export interface ChatStepResponse {
   stopReason: string;
 }
 
+export type LocalModelFit = 'smooth' | 'good' | 'tight' | 'heavy';
+export type LocalModelSpeed = 'fast' | 'normal' | 'slow' | 'veryslow';
+
 export interface LocalModelInfo {
   id: string;
   name: string;
   description: string;
+  tier: string;
   sizeMb: number;
   minRamGb: number;
+  paramsB: number;
+  quality: number;
   filename: string;
   downloadUrl: string;
   installed: boolean;
+  /** Lo descargó Looma One: Docs lo usa desde la carpeta compartida de la suite. */
+  shared: boolean;
   active: boolean;
   recommended: boolean;
+  /** Qué tal le irá a este equipo. */
+  fit: LocalModelFit;
+  speed: LocalModelSpeed;
+  needsGb: number;
+  estTokensPerS: number;
+  /** Ahora mismo hay poca RAM libre para cargarlo. */
+  lowRamNow: boolean;
+  diskOk: boolean;
+  role: '' | 'lighter' | 'stronger';
 }
 
 export interface LocalAiProgress {
@@ -142,6 +161,14 @@ export interface LocalAiProgress {
 
 export interface LocalAiStatus {
   systemRamGb: number;
+  availableRamGb: number;
+  freeDiskGb: number | null;
+  os: string;
+  catalogSource: 'embedded' | 'online';
+  catalogVersion: number;
+  catalogUpdated: string;
+  /** Looma One está abierto y comparte su IA local. */
+  loomaOneAvailable: boolean;
   cpuCores: number;
   safeThreads: number;
   recommendedModelId: string;
@@ -160,6 +187,7 @@ const LS_MEM_KEY = 'looma_ai_doc_memory_v1';
 
 export const DEFAULT_AI_CONFIG: AiConfig = {
   activeProviderId: 'google',
+  autoLoomaOne: true,
   copilotEnabled: true,
   useMcpInSuggestions: true,
   providers: [
@@ -508,6 +536,16 @@ export const aiMcpService = {
     await invoke('mcp_disconnect_server', { serverId });
   },
 
+  /** ¿Looma One está abierto con su motor de IA compartido? */
+  async loomaOneAvailable(): Promise<boolean> {
+    if (!isTauri()) return false;
+    try {
+      return await invoke<boolean>('looma_gateway_available');
+    } catch {
+      return false;
+    }
+  },
+
   async getLocalAiStatus(): Promise<LocalAiStatus | null> {
     if (!isTauri()) return null;
     return await invoke<LocalAiStatus>('local_ai_get_status');
@@ -518,6 +556,16 @@ export const aiMcpService = {
       throw new Error('La IA local integrada requiere la aplicación de escritorio.');
     }
     return await invoke<LocalAiStatus>('local_ai_install_and_start', { modelId });
+  },
+
+  /** Pregunta en internet si hay modelos nuevos. Devuelve null sin conexión (se usa el catálogo guardado). */
+  async refreshLocalCatalog(): Promise<LocalAiStatus | null> {
+    if (!isTauri()) return null;
+    try {
+      return await invoke<LocalAiStatus>('local_ai_refresh_catalog');
+    } catch {
+      return null;
+    }
   },
 
   async stopLocalAi(): Promise<LocalAiStatus | null> {

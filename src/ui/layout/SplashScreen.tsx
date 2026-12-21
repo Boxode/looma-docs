@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { invoke } from '@tauri-apps/api/core';
 import { useTranslation } from '@/i18n/translations';
 import { LoomaStar } from '@/ui/brand';
+import { APP_VERSION } from '@/config/update';
 
 interface SplashScreenProps {
   onFinished: () => void;
@@ -79,7 +80,7 @@ export const SplashScreen: React.FC<SplashScreenProps> = ({ onFinished }) => {
           </div>
           <div className="flex items-center justify-between font-mono text-[9.5px] uppercase tracking-[0.1em] text-[#8A90A2]">
             <span>{t('splashLoading')}</span>
-            <span className="tabular-nums text-[#EDEFF5]">v0.1.0</span>
+            <span className="tabular-nums text-[#EDEFF5]">v{APP_VERSION}</span>
           </div>
         </div>
       </div>

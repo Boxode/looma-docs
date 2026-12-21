@@ -4,6 +4,7 @@ import { useAiMcpStore } from '@/store/useAiMcpStore';
 import { AI_ENABLED } from '@/config/edition';
 import { autoSaveService } from '@/services/io';
 import { SHORTCUTS, SHORTCUT_GROUP_LABELS, ShortcutGroupId } from '@/logic/shortcuts';
+import { APP_VERSION } from '@/config/update';
 import {
   Question as HelpCircle,
   Keyboard,
@@ -140,7 +141,7 @@ function useDiagnostics() {
     const lines = [
       '== Informe de diagnóstico · Looma Docs ==',
       `Fecha: ${new Date().toLocaleString()}`,
-      `Versión: 0.1.0`,
+      `Versión: ${APP_VERSION}`,
       `Entorno: ${tauri ? 'Aplicación de escritorio (Tauri)' : 'Navegador (modo desarrollo)'}`,
       `Sistema: ${navigator.platform} · ${navigator.language}`,
       `Navegador/WebView: ${navigator.userAgent}`,
@@ -158,7 +159,7 @@ function useDiagnostics() {
       '',
       '— IA y MCP —',
       `Proveedor activo: ${provider ? `${provider.name} · ${provider.model}` : 'ninguno'}`,
-      `API Key configurada: ${provider ? (provider.vendor === 'custom' || provider.apiKey.trim() ? 'sí' : 'no') : 'n/d'}`,
+      `API Key configurada: ${provider ? (provider.vendor === 'custom' || provider.vendor === 'looma-one' || provider.apiKey.trim() ? 'sí' : 'no') : 'n/d'}`,
       `Sugerencias en gris: ${ai.config.copilotEnabled ? 'activadas' : 'desactivadas'}`,
       `Servidores MCP: ${ai.config.mcpServers.length} configurados · ${Object.keys(ai.mcpConnections).length} conectados`,
       `Carpeta de datos: %APPDATA%\\LoomaDocs`,
@@ -196,7 +197,7 @@ const SupportSection: React.FC<{ run: (a: HelpAction) => void }> = ({ run }) => 
     ...(!AI_ENABLED ? [] : [(() => {
       const st = useAiMcpStore.getState();
       const p = st.config.providers.find((x) => x.id === st.config.activeProviderId);
-      const ok = Boolean(p && (p.vendor === 'custom' || p.apiKey.trim()));
+      const ok = Boolean(p && (p.vendor === 'custom' || p.vendor === 'looma-one' || p.apiKey.trim()));
       return { label: 'Modelo de IA', ok, detail: ok ? `${p?.name} · ${p?.model}` : 'Sin API Key en el proveedor activo' };
     })()]),
   ];

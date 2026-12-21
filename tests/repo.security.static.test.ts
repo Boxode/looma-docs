@@ -120,3 +120,24 @@ describe('template privacy', () => {
     }
   });
 });
+
+describe('versionado y actualizaciones', () => {
+  it('la versión es la misma en package.json, tauri.conf.json y Cargo.toml', () => {
+    const pkg = JSON.parse(read('package.json')).version;
+    const tauri = JSON.parse(read('src-tauri/tauri.conf.json')).version;
+    const cargo = /^version\s*=\s*"([^"]+)"/m.exec(read('src-tauri/Cargo.toml'))?.[1];
+    expect(tauri).toBe(pkg);
+    expect(cargo).toBe(pkg);
+    expect(pkg).toMatch(/^\d+\.\d+\.\d+$/);
+  });
+  it('el aviso solo abre la web de Looma y enlaces looma:// de la lista cerrada de Rust', () => {
+    const cfg = read('src/config/update.ts');
+    expect(cfg).toContain("'https://getlooma.one/apps/docs'");
+    const link = /LOOMA_ONE_UPDATE_LINK\s*=\s*'([^']+)'/.exec(cfg)?.[1];
+    expect(read('src-tauri/src/commands/looma_one.rs')).toContain(`"${link}"`);
+  });
+  it('las etiquetas de versión deben coincidir con la versión de la app', () => {
+    expect(read('.github/workflows/release.yml')).toMatch(/tauri\.conf\.json/);
+    expect(read('.github/workflows/release.yml')).toMatch(/no coincide con la versión/);
+  });
+});

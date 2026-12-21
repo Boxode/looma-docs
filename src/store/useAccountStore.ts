@@ -3,6 +3,8 @@ import type { User } from '@supabase/supabase-js';
 import { ACCOUNT_CONFIGURED } from '@/config/account';
 import { deriveDisplayName, type AccountProvider } from '@/services/account/displayName';
 import * as account from '@/services/account/accountService';
+import { invoke } from '@tauri-apps/api/core';
+import { cacheIdentity, cachedIdentity, fetchSharedIdentity } from '@/services/account/loomaOneAccount';
 import { useDocumentStore } from './useDocumentStore';
 
 export const DEFAULT_LOCAL_NAME = 'Usuario Local Looma';
@@ -14,6 +16,10 @@ export interface AccountUser {
   email: string;
   name: string;
   provider: string;
+  /** Foto de la cuenta (data URL entregada por Looma One) o null. */
+  avatarUrl?: string | null;
+  /** La sesión viene de Looma One: aquí no se inicia ni se cierra sesión. */
+  shared?: boolean;
 }
 
 const ls = {
@@ -67,6 +73,8 @@ interface AccountStore {
   user: AccountUser | null;
   busy: AccountProvider | 'password' | null;
   error: string | null;
+  /** ¿Hay Looma One en este equipo (instalado o abierto)? Entonces la cuenta se inicia allí. */
+  loomaOne: boolean;
   dialogOpen: boolean;
   setDialogOpen: (open: boolean) => void;
   init: () => Promise<void>;
@@ -78,33 +86,69 @@ interface AccountStore {
 
 let initialized = false;
 
-export const useAccountStore = create<AccountStore>((set) => ({
+export const useAccountStore = create<AccountStore>((set, get) => ({
   configured: ACCOUNT_CONFIGURED,
   ready: !ACCOUNT_CONFIGURED,
   user: null,
   busy: null,
   error: null,
+  loomaOne: false,
   dialogOpen: false,
   setDialogOpen: (dialogOpen) => set({ dialogOpen, error: null }),
   clearError: () => set({ error: null }),
 
   init: async () => {
-    if (initialized || !ACCOUNT_CONFIGURED) return;
+    if (initialized) return;
     initialized = true;
-    const client = account.getAccountClient();
-    if (!client) return;
+    const client = ACCOUNT_CONFIGURED ? account.getAccountClient() : null;
     const apply = (u: User | null) => {
+      // Si la cuenta viene de Looma One, manda ella: la sesión propia de Docs no la pisa.
+      if (get().user?.shared) return;
       const au = toAccountUser(u);
       set({ user: au, ready: true });
       syncAuthorWithAccount(au);
     };
-    try {
-      const { data } = await client.auth.getSession();
-      apply(data.session?.user ?? null);
-    } catch {
+    // Cuenta compartida: se inicia sesión una sola vez, en Looma One. Docs sólo recibe nombre, correo y foto.
+    const useShared = (u: NonNullable<ReturnType<typeof cachedIdentity>>) => {
+      const au: AccountUser = { ...u, shared: true };
+      set({ user: au, ready: true });
+      syncAuthorWithAccount(au);
+    };
+    const syncShared = async () => {
+      const r = await fetchSharedIdentity();
+      if (r.status !== 'unreachable') set({ loomaOne: true });
+      if (r.status === 'signed-in') {
+        cacheIdentity(r.user);
+        useShared(r.user);
+      } else if (r.status === 'signed-out') {
+        cacheIdentity(null);
+        if (get().user?.shared) {
+          set({ user: null });
+          syncAuthorWithAccount(null);
+          const own = client ? (await client.auth.getSession()).data.session?.user ?? null : null;
+          apply(own);
+        }
+      }
+      // 'unreachable': Looma One cerrado o sin gateway; se mantiene lo que ya se mostraba.
+    };
+    // ¿Looma One está instalado? (aunque ahora esté cerrado). Si lo está, aquí no se pide iniciar sesión.
+    void invoke<boolean>('looma_one_installed').then((v) => v && set({ loomaOne: true })).catch(() => {});
+    const cached = cachedIdentity();
+    if (cached) useShared(cached);
+    if (client) {
+      try {
+        const { data } = await client.auth.getSession();
+        apply(data.session?.user ?? null);
+      } catch {
+        set({ ready: true });
+      }
+      client.auth.onAuthStateChange((_event, session) => apply(session?.user ?? null));
+    } else {
       set({ ready: true });
     }
-    client.auth.onAuthStateChange((_event, session) => apply(session?.user ?? null));
+    void syncShared();
+    window.addEventListener('focus', () => void syncShared());
+    window.setInterval(() => void syncShared(), 30_000);
   },
 
   signInWithPassword: async (email, password) => {
@@ -137,6 +181,8 @@ export const useAccountStore = create<AccountStore>((set) => ({
   },
 
   signOut: async () => {
+    // La sesión compartida se cierra en Looma One.
+    if (get().user?.shared) return;
     try {
       await account.signOut();
     } finally {

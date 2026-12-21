@@ -38,6 +38,9 @@ export type AiPanelTab = 'assistant' | 'providers' | 'mcp';
 interface AiMcpStore {
   config: AiConfig;
   configLoaded: boolean;
+  /** Looma One está abierto: su IA local se usa automáticamente (salvo que se haya elegido otro proveedor a mano). */
+  loomaOneUp: boolean;
+  refreshLoomaOne: () => Promise<void>;
   isPanelOpen: boolean;
   activePanelTab: AiPanelTab;
   activeMemory: DocumentMemory | null;
@@ -87,6 +90,7 @@ interface AiMcpStore {
 export const useAiMcpStore = create<AiMcpStore>((set, get) => ({
   config: DEFAULT_AI_CONFIG,
   configLoaded: false,
+  loomaOneUp: false,
   isPanelOpen: false,
   activePanelTab: 'assistant',
   activeMemory: null,
@@ -104,7 +108,13 @@ export const useAiMcpStore = create<AiMcpStore>((set, get) => ({
   setPanelOpen: (open) => set({ isPanelOpen: open }),
   setActivePanelTab: (tab) => set({ activePanelTab: tab }),
 
+  refreshLoomaOne: async () => {
+    const up = await aiMcpService.loomaOneAvailable();
+    if (up !== get().loomaOneUp) set({ loomaOneUp: up });
+  },
+
   loadConfig: async () => {
+    void get().refreshLoomaOne();
     try {
       const cfg = await aiMcpService.getConfig();
       const all = await aiMcpService.listDocMemories();
@@ -133,7 +143,9 @@ export const useAiMcpStore = create<AiMcpStore>((set, get) => ({
 
   setActiveProvider: async (id) => {
     const cur = get().config;
-    await get().saveConfig({ ...cur, activeProviderId: id });
+    // Elegir a mano otro proveedor apaga el modo automático; elegir Looma One lo vuelve a encender.
+    const isOne = cur.providers.find((p) => p.id === id)?.vendor === 'looma-one';
+    await get().saveConfig({ ...cur, activeProviderId: id, autoLoomaOne: isOne });
   },
 
   upsertMcpServer: async (server) => {

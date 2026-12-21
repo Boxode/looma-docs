@@ -7,7 +7,7 @@ import {
   ShieldCheck,
   Info,
 } from '@/ui/icons';
-import { useDocumentStore, useToastStore, useAccountStore } from '@/store';
+import { useDocumentStore, useToastStore, useAccountStore, useUpdateStore } from '@/store';
 import { LoomaAccountCard } from '@/ui/account/LoomaAccountCard';
 import { LoomaAppOrb } from '@/ui/brand';
 import { LOOMA_THEMES } from '../constants';
@@ -15,6 +15,7 @@ import { LOOMA_THEMES } from '../constants';
 export const AccountSection: React.FC = () => {
   const { authorName, setAuthorName, appTheme, setAppTheme } = useDocumentStore();
   const accountUser = useAccountStore((s) => s.user);
+  const upd = useUpdateStore();
   const [editingAuthor, setEditingAuthor] = useState(false);
   const [authorDraft, setAuthorDraft] = useState(authorName);
 
@@ -80,9 +81,13 @@ export const AccountSection: React.FC = () => {
             </div>
 
             <div className="flex items-center space-x-4">
-              <div className="w-14 h-14 rounded-full looma-docs-gradient text-white flex items-center justify-center text-lg font-bold shadow-[0_8px_20px_-6px_rgba(47,107,255,0.45)] shrink-0">
-                {initials}
-              </div>
+              {accountUser?.avatarUrl ? (
+                <img src={accountUser.avatarUrl} alt="" className="w-14 h-14 rounded-full object-cover shadow-[0_8px_20px_-6px_rgba(47,107,255,0.45)] shrink-0" />
+              ) : (
+                <div className="w-14 h-14 rounded-full looma-docs-gradient text-white flex items-center justify-center text-lg font-bold shadow-[0_8px_20px_-6px_rgba(47,107,255,0.45)] shrink-0">
+                  {initials}
+                </div>
+              )}
               <div className="min-w-0 flex-1">
                 {editingAuthor && !accountUser ? (
                   <div className="flex items-center space-x-1.5">
@@ -297,7 +302,25 @@ export const AccountSection: React.FC = () => {
             />
             <div className="space-y-1">
               <div className="font-semibold text-slate-800">Acerca de Looma Docs</div>
-              <div>Versión 1.0 (Compilación de escritorio 100.2401) · Español</div>
+              <div>Versión {upd.currentVersion} · Español</div>
+              <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 pt-1">
+                <button
+                  type="button"
+                  disabled={upd.checking}
+                  onClick={async () => {
+                    const r = await upd.check(true);
+                    if (r === 'up-to-date') useToastStore.getState().showToast({ type: 'success', title: 'Looma Docs está actualizado', description: `Tienes la versión ${upd.currentVersion}.` });
+                    else if (r === 'error') useToastStore.getState().showToast({ type: 'info', title: 'No se pudo buscar actualizaciones', description: 'Revisa tu conexión a internet e inténtalo de nuevo.' });
+                  }}
+                  className="h-7 px-2.5 rounded-lg border border-slate-300 bg-white hover:border-[#2F6BFF] text-[11px] font-semibold text-slate-800 cursor-pointer disabled:opacity-50"
+                >
+                  {upd.checking ? 'Buscando…' : 'Buscar actualizaciones'}
+                </button>
+                <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
+                  <input type="checkbox" checked={upd.autoCheck} onChange={(e) => upd.setAutoCheck(e.target.checked)} />
+                  Avisarme cuando haya una versión nueva
+                </label>
+              </div>
               <div className="text-[11px] text-slate-500">
                 Compatible con documentos estándar .docx, .looma, .txt y exportación a PDF.
               </div>

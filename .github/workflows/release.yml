@@ -51,6 +51,10 @@ jobs:
           CARGO=$(sed -n 's/^version = "\(.*\)"$/\1/p' src-tauri/Cargo.toml | head -n 1)
           STABLE=false
           if [[ "$GITHUB_REF" == refs/tags/v* ]]; then
+            if [[ "${GITHUB_REF_NAME}" != "v${VERSION}" ]]; then
+              echo "::error::La etiqueta ${GITHUB_REF_NAME} no coincide con la versión de la app (v${VERSION} en tauri.conf.json, package.json y Cargo.toml). Súbela y vuelve a etiquetar."
+              exit 1
+            fi
             # The tag must be exactly v<version in tauri.conf.json>: the installers are named
             # with that version and the website links to them using the tag.
             if [[ "$GITHUB_REF_NAME" != "v${VERSION}" ]]; then
@@ -318,9 +322,9 @@ jobs:
           cat release-notes.md >> "$GITHUB_STEP_SUMMARY"
           gh release edit "$TAG" --repo "$REPO" --title "$RELEASE_NAME" --notes-file release-notes.md
 
-  # Notifies the website (Boxode/LoomaOne) so it updates its download buttons, sizes, hashes and
+  # Notifies the website (Boxode/looma-website) so it updates its download buttons, sizes, hashes and
   # version. Only for stable releases and once ALL the files are uploaded.
-  # Requires the SITE_DISPATCH_TOKEN secret (fine-grained token with Contents: read/write on LoomaOne).
+  # Requires the SITE_DISPATCH_TOKEN secret (fine-grained token with Contents: read/write on looma-website).
   notify-site:
     name: "6 · Notify the website of the new version"
     needs: [prepare, build, portable]
@@ -337,7 +341,7 @@ jobs:
             echo "::error::Missing the SITE_DISPATCH_TOKEN secret (Settings → Secrets and variables → Actions)."
             exit 1
           fi
-          gh api repos/Boxode/LoomaOne/dispatches --method POST \
+          gh api repos/Boxode/looma-website/dispatches --method POST \
             -f event_type=app-release \
             -f 'client_payload[app]=looma-docs' \
             -f "client_payload[version]=$VERSION" \

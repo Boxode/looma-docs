@@ -11,6 +11,7 @@ import { useTranslation } from '@/i18n/translations';
 import { WindowControls } from './WindowControls';
 import { AccountSection, OptionsSection } from '@/ui/backstage/sections';
 import { windowBridge } from '@/services/platform';
+import { APP_VERSION } from '@/config/update';
 import {
   House,
   PlusCircle,
@@ -148,7 +149,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onEnterEditor }) => {
           <img src="/looma-docs-logo.svg" alt="Looma Docs" className="w-6 h-6 object-contain" />
           <span className="font-semibold text-[13px] tracking-tight">Looma Docs</span>
           <span className="font-mono text-[9px] uppercase tracking-[0.14em] px-1.5 py-0.5 rounded-[2px] border border-[var(--looma-accent-border)] bg-[var(--looma-accent-soft)] text-[var(--looma-accent)]">
-            v0.1.0
+            v{APP_VERSION}
           </span>
         </div>
 

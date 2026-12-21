@@ -11,6 +11,7 @@ import {
 import { extractActiveDocumentText } from '@/logic';
 import { insertTextIntoDocument } from '@/services/ai/documentTools';
 import { ApprovalCard, ChatTimeline, McpToolRunner, ProviderTools } from './aiPanelParts';
+import { LocalModelsCard } from './LocalModelsCard';
 import {
   X,
   Check,
@@ -63,6 +64,8 @@ export const AiMcpPanel: React.FC = () => {
     sessionTurns,
     sessionStartedAt,
     disconnectMcpServer,
+    loomaOneUp,
+    refreshLoomaOne,
   } = useAiMcpStore();
 
   const [prompt, setPrompt] = useState('');
@@ -81,6 +84,7 @@ export const AiMcpPanel: React.FC = () => {
   const [localStatus, setLocalStatus] = useState<LocalAiStatus | null>(null);
   const [localProgress, setLocalProgress] = useState<LocalAiProgress | null>(null);
   const [localBusyModel, setLocalBusyModel] = useState<string | null>(null);
+  const [localRefreshing, setLocalRefreshing] = useState(false);
 
   useEffect(() => {
     if (activeMemory) {
@@ -91,10 +95,18 @@ export const AiMcpPanel: React.FC = () => {
 
   useEffect(() => {
     if (!isPanelOpen) return;
+    void refreshLoomaOne();
+    const t = window.setInterval(() => void refreshLoomaOne(), 5000);
+    return () => window.clearInterval(t);
+  }, [isPanelOpen, refreshLoomaOne]);
+
+  useEffect(() => {
+    if (!isPanelOpen) return;
     void aiMcpService.getLocalAiStatus().then((st) => {
       if (st) {
         setLocalStatus(st);
         setLocalProgress(st.progress);
+        if (activePanelTab === 'providers') void handleRefreshCatalog(false);
       }
     });
     let unlisten: (() => void) | null = null;
@@ -109,6 +121,21 @@ export const AiMcpPanel: React.FC = () => {
       if (unlisten) unlisten();
     };
   }, [isPanelOpen, activePanelTab]);
+
+  const handleRefreshCatalog = async (manual: boolean) => {
+    setLocalRefreshing(true);
+    try {
+      const st = await aiMcpService.refreshLocalCatalog();
+      if (st) {
+        setLocalStatus(st);
+        if (manual) showToast({ title: 'Catálogo de modelos al día', description: `${st.models.length} modelos disponibles para tu equipo.`, type: 'success' }, 2600);
+      } else if (manual) {
+        showToast({ title: 'No se pudo consultar el catálogo', description: 'Se usa el catálogo guardado. Revisa tu conexión a internet.', type: 'info' }, 3200);
+      }
+    } finally {
+      setLocalRefreshing(false);
+    }
+  };
 
   const handleStartLocalModel = async (modelId: string) => {
     setLocalBusyModel(modelId);
@@ -409,113 +436,18 @@ export const AiMcpPanel: React.FC = () => {
         {/* TAB 2: PROVEEDORES IA (Looma IA Local Integrada + Google, Anthropic, OpenAI, Grok, Ollama) */}
         {activePanelTab === 'providers' && (
           <div className="space-y-3">
-            {/* Tarjeta de IA Local Integrada (1 clic, sin Ollama, sin trabar PCs modestas) */}
+            {/* IA Local Integrada: catálogo según el equipo, descarga e inicio en 1 clic */}
             {localStatus && (
-              <div className="p-2.5 border border-[var(--looma-accent-border)] bg-[var(--looma-bg)] space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-mono text-[9.5px] uppercase tracking-[0.12em] text-[var(--looma-accent)] font-semibold">
-                    IA Local Integrada (sin Ollama)
-                  </span>
-                  {localStatus.runningModelId ? (
-                    <button
-                      type="button"
-                      onClick={() => void handleStopLocalModel()}
-                      className="px-2 py-0.5 text-[9.5px] border border-red-500/40 text-red-500 hover:bg-red-500/10 cursor-pointer"
-                    >
-                      Detener (liberar RAM)
-                    </button>
-                  ) : (
-                    <span className="font-mono text-[9px] text-[var(--looma-muted)]">
-                      {localStatus.systemRamGb} GB RAM · {localStatus.safeThreads} hilos seguros
-                    </span>
-                  )}
-                </div>
-
-                {localProgress && (
-                  <div className="p-2 bg-[var(--looma-surface)] border border-[var(--looma-hairline)] space-y-1">
-                    <div className="flex items-center justify-between text-[10px]">
-                      <span className="truncate">{localProgress.label}</span>
-                      <span className="font-mono font-semibold text-[var(--looma-accent)]">
-                        {localProgress.percent}%
-                      </span>
-                    </div>
-                    <div className="w-full h-1.5 bg-[var(--looma-hairline)] overflow-hidden">
-                      <div
-                        className="h-full bg-[var(--looma-accent)] transition-all duration-200"
-                        style={{ width: `${Math.max(4, localProgress.percent)}%` }}
-                      />
-                    </div>
-                    {localProgress.totalBytes > 0 && (
-                      <div className="font-mono text-[9px] text-[var(--looma-muted)]">
-                        {(localProgress.downloadedBytes / 1048576).toFixed(1)} MB /{' '}
-                        {(localProgress.totalBytes / 1048576).toFixed(1)} MB
-                      </div>
-                    )}
-                  </div>
-                )}
-
-                <div className="space-y-1.5">
-                  {localStatus.models.map((m) => (
-                    <div
-                      key={m.id}
-                      className={`p-2 border text-[10.5px] space-y-1 ${
-                        m.active
-                          ? 'border-emerald-500/60 bg-emerald-500/10'
-                          : 'border-[var(--looma-hairline)] bg-[var(--looma-surface)]'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="font-semibold flex items-center gap-1.5 min-w-0">
-                          <span className="truncate">{m.name}</span>
-                          {m.recommended && (
-                            <span className="px-1 py-0.2 bg-[var(--looma-accent-soft)] text-[var(--looma-accent)] font-mono text-[8.5px] uppercase shrink-0">
-                              Recomendado
-                            </span>
-                          )}
-                        </div>
-                        <span className="font-mono text-[9px] text-[var(--looma-muted)] shrink-0">
-                          {(m.sizeMb / 1024).toFixed(1)} GB
-                        </span>
-                      </div>
-                      <div className="text-[9.5px] text-[var(--looma-muted)] leading-snug">
-                        {m.description}
-                      </div>
-                      <div className="flex items-center justify-between pt-1">
-                        <span className="font-mono text-[9px] text-[var(--looma-muted)]">
-                          Mín. {m.minRamGb} GB RAM · {m.active ? '● Activo' : m.installed ? 'Instalado' : 'En nube'}
-                        </span>
-                        <div className="flex items-center gap-1">
-                          <button
-                            type="button"
-                            disabled={Boolean(localBusyModel) || m.active}
-                            onClick={() => void handleStartLocalModel(m.id)}
-                            className="px-2 py-0.5 text-[9.5px] bg-[var(--looma-accent)] text-white disabled:opacity-45 cursor-pointer"
-                          >
-                            {m.active
-                              ? 'En uso'
-                              : localBusyModel === m.id
-                              ? 'Preparando...'
-                              : m.installed
-                              ? 'Activar'
-                              : 'Instalar y activar'}
-                          </button>
-                          {m.installed && (
-                            <button
-                              type="button"
-                              disabled={Boolean(localBusyModel)}
-                              onClick={() => void handleDeleteLocalModel(m.id)}
-                              className="p-1 text-red-500 hover:bg-red-500/10 cursor-pointer"
-                              title="Eliminar modelo descargado"
-                            >
-                              <Trash className="w-3 h-3" />
-                            </button>
-                          )}
-                        </div>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
+              <LocalModelsCard
+                status={localStatus}
+                progress={localProgress}
+                busyModel={localBusyModel}
+                refreshing={localRefreshing}
+                onInstall={(id) => void handleStartLocalModel(id)}
+                onDelete={(id) => void handleDeleteLocalModel(id)}
+                onStop={() => void handleStopLocalModel()}
+                onRefresh={() => void handleRefreshCatalog(true)}
+              />
             )}
 
             <div className="p-2.5 border border-[var(--looma-hairline)] bg-[var(--looma-bg)] flex items-center justify-between">
@@ -568,36 +500,52 @@ export const AiMcpPanel: React.FC = () => {
                     </span>
                   </div>
 
-                  <div className="space-y-1.5">
-                    <input
-                      type="password"
-                      value={prov.apiKey}
-                      onChange={(e) => void updateProvider(prov.id, { apiKey: e.target.value })}
-                      placeholder={
-                        prov.vendor === 'custom'
-                          ? 'API Key (opcional para Ollama local)'
-                          : `API Key de ${prov.name}...`
-                      }
-                      className="w-full px-2 py-1 text-[11px] bg-[var(--looma-surface)] border border-[var(--looma-hairline)] text-[var(--looma-text)]"
-                    />
-                    <div className="grid grid-cols-2 gap-1.5">
-                      <input
-                        type="text"
-                        value={prov.model}
-                        onChange={(e) => void updateProvider(prov.id, { model: e.target.value })}
-                        placeholder="Modelo"
-                        className="px-2 py-1 text-[10.5px] bg-[var(--looma-surface)] border border-[var(--looma-hairline)] text-[var(--looma-text)]"
-                      />
-                      <input
-                        type="text"
-                        value={prov.baseUrl}
-                        onChange={(e) => void updateProvider(prov.id, { baseUrl: e.target.value })}
-                        placeholder="URL base"
-                        className="px-2 py-1 text-[10.5px] bg-[var(--looma-surface)] border border-[var(--looma-hairline)] text-[var(--looma-text)]"
-                      />
+                  {prov.vendor === 'looma-one' ? (
+                    <div className="space-y-1.5">
+                      <p className="text-[10.5px] leading-snug text-[var(--looma-muted)]">
+                        Usa la IA local de Looma One: no necesita API Key. Looma One debe estar abierto; enciende el modelo solo cuando lo pides y lo apaga al dejar de usarlo.
+                      </p>
+                      <p className={`text-[10.5px] font-semibold ${loomaOneUp ? 'text-emerald-600' : 'text-[var(--looma-muted)]'}`}>
+                        {loomaOneUp
+                          ? config.autoLoomaOne !== false
+                            ? '● Looma One está abierto: su IA se usa automáticamente en Docs.'
+                            : '● Looma One está abierto. Elegiste otro proveedor; selecciona este para usar la IA de Looma One.'
+                          : '○ Looma One no está abierto. Ábrelo y Docs usará su IA automáticamente.'}
+                      </p>
+                      <ProviderTools provider={prov} onPickModel={(m) => void updateProvider(prov.id, { model: m })} />
                     </div>
-                    <ProviderTools provider={prov} onPickModel={(m) => void updateProvider(prov.id, { model: m })} />
-                  </div>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <input
+                        type="password"
+                        value={prov.apiKey}
+                        onChange={(e) => void updateProvider(prov.id, { apiKey: e.target.value })}
+                        placeholder={
+                          prov.vendor === 'custom'
+                            ? 'API Key (opcional para Ollama local)'
+                            : `API Key de ${prov.name}...`
+                        }
+                        className="w-full px-2 py-1 text-[11px] bg-[var(--looma-surface)] border border-[var(--looma-hairline)] text-[var(--looma-text)]"
+                      />
+                      <div className="grid grid-cols-2 gap-1.5">
+                        <input
+                          type="text"
+                          value={prov.model}
+                          onChange={(e) => void updateProvider(prov.id, { model: e.target.value })}
+                          placeholder="Modelo"
+                          className="px-2 py-1 text-[10.5px] bg-[var(--looma-surface)] border border-[var(--looma-hairline)] text-[var(--looma-text)]"
+                        />
+                        <input
+                          type="text"
+                          value={prov.baseUrl}
+                          onChange={(e) => void updateProvider(prov.id, { baseUrl: e.target.value })}
+                          placeholder="URL base"
+                          className="px-2 py-1 text-[10.5px] bg-[var(--looma-surface)] border border-[var(--looma-hairline)] text-[var(--looma-text)]"
+                        />
+                      </div>
+                      <ProviderTools provider={prov} onPickModel={(m) => void updateProvider(prov.id, { model: m })} />
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -705,7 +653,9 @@ export const AiMcpPanel: React.FC = () => {
                       <div>
                         <div className="font-semibold text-[11.5px]">{srv.name}</div>
                         <div className="font-mono text-[9.5px] text-[var(--looma-muted)] truncate max-w-[200px]">
-                          {srv.transport === 'http'
+                          {srv.url.startsWith('looma-one:')
+                            ? 'Compartido por Looma One'
+                            : srv.transport === 'http'
                             ? srv.url
                             : `${srv.command} ${srv.args.join(' ')}`}
                         </div>

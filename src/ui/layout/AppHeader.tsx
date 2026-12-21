@@ -604,7 +604,7 @@ export const AppHeader: React.FC<AppHeaderProps> = ({
                 : 'border-[#22D3EE]/35 bg-[#22D3EE]/10 text-[#22D3EE]'
             }`}
           >
-            {authorInitials}
+            {accountUser?.avatarUrl ? <img src={accountUser.avatarUrl} alt="" className="h-full w-full rounded-[1px] object-cover" /> : authorInitials}
           </button>
         </div>
 

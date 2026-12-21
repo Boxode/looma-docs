@@ -39,19 +39,28 @@ pub struct McpServerConfig {
 #[serde(rename_all = "camelCase")]
 pub struct AiConfig {
     pub active_provider_id: String,
+    /// Mientras Looma One esté abierto, la IA usa su motor compartido sin que haya que elegirlo. Se apaga al elegir a mano otro proveedor.
+    #[serde(default = "default_true")]
+    pub auto_looma_one: bool,
     pub copilot_enabled: bool,
     pub use_mcp_in_suggestions: bool,
     pub providers: Vec<AiProviderConfig>,
     pub mcp_servers: Vec<McpServerConfig>,
 }
 
+fn default_true() -> bool {
+    true
+}
+
 impl Default for AiConfig {
     fn default() -> Self {
         Self {
             active_provider_id: "google".to_string(),
+            auto_looma_one: true,
             copilot_enabled: true,
             use_mcp_in_suggestions: true,
             providers: vec![
+                crate::commands::looma_gateway::default_provider(),
                 AiProviderConfig {
                     id: "looma-local".to_string(),
                     name: "Looma IA Integrada (Local)".to_string(),
@@ -233,6 +242,14 @@ fn memory_path() -> PathBuf {
 }
 
 pub(crate) fn load_config_disk() -> AiConfig {
+    let mut cfg = load_config_file();
+    // Servidores MCP compartidos desde Looma One (no se guardan: se piden cada vez).
+    cfg.mcp_servers.retain(|s| !crate::commands::looma_gateway::is_shared_mcp(s));
+    cfg.mcp_servers.extend(crate::commands::looma_gateway::shared_mcp_servers());
+    cfg
+}
+
+fn load_config_file() -> AiConfig {
     let path = config_path();
     if let Ok(raw) = std::fs::read_to_string(&path) {
         if let Ok(mut cfg) = serde_json::from_str::<AiConfig>(&raw) {
@@ -250,6 +267,11 @@ pub(crate) fn load_config_disk() -> AiConfig {
                     },
                 );
             }
+            if !cfg.providers.iter().any(|p| p.id == crate::commands::looma_gateway::PROVIDER_ID) {
+                // Tras «Looma IA Integrada» (si está) para no cambiar el orden que la persona ya conoce.
+                let at = cfg.providers.iter().position(|p| p.id == "looma-local").map(|i| i + 1).unwrap_or(0);
+                cfg.providers.insert(at, crate::commands::looma_gateway::default_provider());
+            }
             return cfg;
         }
     }
@@ -257,7 +279,9 @@ pub(crate) fn load_config_disk() -> AiConfig {
 }
 
 pub(crate) fn save_config_disk(cfg: &AiConfig) -> Result<(), String> {
-    let json = serde_json::to_string_pretty(cfg).map_err(|e| e.to_string())?;
+    let mut cfg = cfg.clone();
+    cfg.mcp_servers.retain(|s| !crate::commands::looma_gateway::is_shared_mcp(s));
+    let json = serde_json::to_string_pretty(&cfg).map_err(|e| e.to_string())?;
     std::fs::write(config_path(), json).map_err(|e| format!("Error al guardar configuración IA/MCP: {e}"))
 }
 
@@ -432,6 +456,9 @@ fn call_ai_provider(
     user_prompt: &str,
     max_tokens: u32,
 ) -> Result<String, String> {
+    // «Looma One»: se convierte en un proveedor compatible con OpenAI que apunta al gateway local.
+    let resolved = crate::commands::looma_gateway::resolve(provider)?;
+    let provider = &resolved;
     let agent = build_http_agent();
 
     match provider.vendor.as_str() {

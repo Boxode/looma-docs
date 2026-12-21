@@ -4,7 +4,10 @@ import { useAiMcpStore } from '@/store/useAiMcpStore';
 import { AI_ENABLED } from '@/config/edition';
 import { useAccountStore } from '@/store/useAccountStore';
 import { AccountDialog } from '@/ui/account/AccountDialog';
+import { UpdateDialog } from '@/ui/dialogs/UpdateDialog';
+import { useUpdateStore } from '@/store/useUpdateStore';
 import { fileManager, autoSaveService, RecoverySnapshot } from '@/services/io';
+import { invoke } from '@tauri-apps/api/core';
 import { AiMcpPanel } from '@/ui/modals/AiMcpPanel';
 import { CopilotGhostText } from '@/ui/workspace/CopilotGhostText';
 import {
@@ -65,10 +68,24 @@ export default function App() {
     return () => clearInterval(interval);
   }, [isAutoSaveEnabled]);
 
+  // 1a. Documento con el que se lanzó la app (doble clic en un .docx o «Abrir» desde Looma One)
+  useEffect(() => {
+    if (!(window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__) return;
+    void (async () => {
+      try {
+        const path = await invoke<string | null>('startup_file');
+        if (path && (await fileManager.openRecentDocument(path))) setShowStartScreen(false);
+      } catch {
+        /* sin documento de arranque */
+      }
+    })();
+  }, []);
+
   // 1b. Cargar configuración IA/MCP y sincronizar memoria persistente por documento
   useEffect(() => {
     if (AI_ENABLED) void loadConfig();
     void useAccountStore.getState().init();
+    return useUpdateStore.getState().startAutoChecks();
   }, [loadConfig]);
 
   useEffect(() => {
@@ -197,6 +214,7 @@ export default function App() {
         {editorViewMode === 'docx-fidelity' && <DocxFidelityCanvas />}
         {showSpellcheckModal && <SpellcheckPanel />}
         <AccountDialog />
+        <UpdateDialog />
         {AI_ENABLED && <AiMcpPanel />}
         {AI_ENABLED && <CopilotGhostText />}
       </main>

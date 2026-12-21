@@ -1,3 +1,4 @@
+import { invoke } from '@tauri-apps/api/core';
 export interface RecentDocumentEntry {
   title: string;
   filePath: string;
@@ -7,6 +8,16 @@ export interface RecentDocumentEntry {
 }
 
 const STORAGE_KEY = 'looma_recent_documents_v1';
+
+/** Avisa a la lista compartida de la suite (Looma One → Archivos). Mejor esfuerzo: nunca rompe Recientes. */
+function suiteNotify(command: 'suite_recent_touch' | 'suite_recent_forget', args: Record<string, unknown>): void {
+  try {
+    if (typeof window === 'undefined' || !(window as unknown as { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__) return;
+    void invoke(command, args).catch(() => undefined);
+  } catch {
+    /* ignorar */
+  }
+}
 
 export const recentDocsService = {
   getRecentDocs(): RecentDocumentEntry[] {
@@ -32,6 +43,7 @@ export const recentDocsService = {
       );
       const updated = [entry, ...current].slice(0, 12);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      suiteNotify('suite_recent_touch', { path: entry.filePath, title: entry.title });
       return updated;
     } catch {
       return [];
@@ -42,6 +54,7 @@ export const recentDocsService = {
     try {
       const updated = this.getRecentDocs().filter((item) => item.filePath !== filePath);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+      suiteNotify('suite_recent_forget', { path: filePath });
       return updated;
     } catch {
       return [];
@@ -50,5 +63,6 @@ export const recentDocsService = {
 
   clearRecentDocs(): void {
     localStorage.removeItem(STORAGE_KEY);
+    suiteNotify('suite_recent_forget', { path: null });
   },
 };

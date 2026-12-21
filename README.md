@@ -30,7 +30,7 @@ Native Rust engine, `.docx` fidelity, bilingual spell checking, and an AI assist
 
 ---
 
-> **Project status:** version **0.1.0**. This is an early release: the foundation works and is tested
+> **Project status:** version **0.1.2**. This is an early release: the foundation works and is tested
 > automatically, but it is not a stable version yet. Use it knowing that things will change and bugs remain to be fixed.
 
 ## A tour
@@ -207,7 +207,7 @@ See [SECURITY.md](SECURITY.md).
 
 ## Status and known gaps
 
-Looma Docs is in **early release (0.1.0)**. Being upfront about what is not done yet:
+Looma Docs is in **early release (0.1.2)**. Being upfront about what is not done yet:
 
 - The English interface is **not fully translated yet**: some ribbon commands and the AI panel still appear in Spanish.
 - The **local AI engine is Windows-only**. macOS and Linux can use their own key or Ollama.
@@ -265,7 +265,7 @@ portable editions, with GitHub Actions:
   agree on the version, the workflow stops before building.
 - **Every other push to `main`** publishes a `build-N` pre-release (the latest 10 are kept). The website is not notified.
 - **Pushing a `v*` tag by hand** still works. The tag must be exactly `v` plus the version in `tauri.conf.json`.
-- When a stable release finishes, the `notify-site` job notifies the website ([`Boxode/LoomaOne`](https://github.com/Boxode/LoomaOne)),
+- When a stable release finishes, the `notify-site` job notifies the website ([`Boxode/looma-website`](https://github.com/Boxode/looma-website)),
   which updates its download buttons, sizes, hashes and version on its own. It requires the `SITE_DISPATCH_TOKEN` secret.
 - It can also be launched manually from *Actions → Build and release → Run workflow*.
 
