@@ -13,6 +13,6 @@ export default defineConfig({
     include: ['tests/**/*.test.ts', 'tests/**/*.test.tsx'],
     testTimeout: 60_000,
     hookTimeout: 120_000,
-    coverage: { provider: 'v8', include: ['src/services/**', 'src/logic/**'], reporter: ['text-summary', 'lcov'] },
+    coverage: { provider: 'v8', include: ['src/modules/**/*.ts', 'src/shared/**/*.ts'], reporter: ['text-summary', 'lcov'] },
   },
 });

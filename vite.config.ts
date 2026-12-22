@@ -7,7 +7,7 @@ import fs from 'node:fs';
 // Edición portable (VITE_LOOMA_EDITION=portable): el código de IA/MCP se sustituye por un stub inerte.
 const appVersion: string = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, './src-tauri/tauri.conf.json'), 'utf8')).version;
 const portable = process.env.VITE_LOOMA_EDITION === 'portable';
-const stub = path.resolve(import.meta.dirname, './src/config/aiStub.ts');
+const stub = path.resolve(import.meta.dirname, './src/modules/ai-assistant/portableStub.ts');
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -18,9 +18,9 @@ export default defineConfig({
     alias: [
       ...(portable
         ? [
-            { find: /^@\/store\/useAiMcpStore$/, replacement: stub },
-            { find: /^@\/ui\/modals\/AiMcpPanel$/, replacement: stub },
-            { find: /^@\/ui\/workspace\/CopilotGhostText$/, replacement: stub },
+            { find: /^@\/modules\/ai-assistant\/store\/useAiMcpStore$/, replacement: stub },
+            { find: /^@\/modules\/ai-assistant\/components\/AiMcpPanel$/, replacement: stub },
+            { find: /^@\/modules\/ai-assistant\/components\/CopilotGhostText$/, replacement: stub },
           ]
         : []),
       { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
