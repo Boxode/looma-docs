@@ -1,7 +1,7 @@
 # Trademarks
 
-The names **Looma**, **Looma One** and **Looma Docs**, their wordmarks, logos (including `public/logo.svg`,
-`public/logo-mark.svg`, `public/logo.png`, the app icons and the other product logos in `public/`) and their visual
+The names **Looma**, **Looma One** and **Looma Docs**, their wordmarks, logos (including those in
+`public/brand/`, `public/favicon/` and `docs/images/brand/`, and the app icons in `src-tauri/icons/`) and their visual
 identity are trademarks of Looma.
 
 The [Apache License 2.0](LICENSE) covers the source code. As its section 6 says, it **does not grant permission to use

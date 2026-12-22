@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="public/logo.svg" alt="Looma Docs" width="96" height="96" />
+<img src="public/brand/apps/looma-docs.svg" alt="Looma Docs" width="96" height="96" />
 
 # Looma Docs
 
@@ -134,7 +134,7 @@ one for current details. "Not built in" is not a criticism: those products simpl
 | **Bring your own key (BYOK)** | Google Gemini, Anthropic Claude, OpenAI, xAI Grok, or any service compatible with the OpenAI API (including Ollama). Keys are configured on your machine. |
 | **Copilot-style suggestions** | Gray ghost text as you type: <kbd>Tab</kbd> accepts, <kbd>Esc</kbd> dismisses. Can be switched off. |
 | **Local AI** | Local engine with downloadable models, to work without sending text to any service. Memory requirements depend on the chosen model. **For now it is only available on Windows**; on macOS and Linux use your own key or a compatible local service such as Ollama. |
-| **MCP** | Connect Model Context Protocol servers over **HTTP** or **stdio** to give the assistant tools. Commands are validated before they run. |
+| **MCP** | Connect Model Context Protocol servers over **HTTP** or **stdio** to give the assistant tools. Commands are validated before they run. See the [MCP guide](docs/MCP.md). |
 | **No AI** | The **portable edition** is built without the `ai` feature: that code does not exist in the executable. |
 
 AI, MCP servers and third-party keys need an internet connection unless you use a local model. Writing, editing,
@@ -230,6 +230,11 @@ pnpm desktop:build    # installers for your operating system
 
 The screenshots in this README were captured from the app's own interface (`pnpm dev`, in a browser), with a sample
 author name and no personal data.
+
+### Project structure
+
+The code is organized by domain (`src/modules/spelling`, `src/modules/tables`, `src-tauri/src/documents`…). See
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) for the modules and the rules between them.
 
 ### Tests
 

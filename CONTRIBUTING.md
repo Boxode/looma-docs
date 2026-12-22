@@ -80,8 +80,10 @@ CI runs the tests and the security audits on every pull request. **A pull reques
 
 ## Project guidelines
 
+- **Code lives in its domain.** Follow the modules and import rules in [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+  `tests/architecture.test.ts` checks them.
 - **Interface text in both languages.** Every visible string is added in Spanish **and** English in
-  `src/i18n/translations.ts`. Do not hard-code text in components. Code, comments, tests, commit messages and
+  `src/shared/i18n/translations.ts`. Do not hard-code text in components. Code, comments, tests, commit messages and
   documentation are written in English.
 - **Security first.** Changes to the `.docx` reader, file paths, the HTML sanitizer, MCP command validation or the Tauri
   configuration (capabilities and CSP) need tests and are reviewed more carefully. Do not widen permissions or
