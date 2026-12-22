@@ -73,7 +73,7 @@ jobs:
         run: pnpm exec vitest run tests/local.models.test.ts --reporter=verbose
       - name: "🏛️ Architecture · module boundaries and asset folders"
         if: always()
-        run: pnpm exec vitest run tests/architecture.test.ts --reporter=verbose
+        run: pnpm exec vitest run tests/architecture.test.ts tests/workflows.yaml.test.ts --reporter=verbose
       - name: "📦 Portable edition · no AI/MCP in the UI, help and tour"
         if: always()
         run: pnpm exec vitest run tests/portable.edition.test.ts --reporter=verbose
@@ -121,31 +121,31 @@ jobs:
         run: cargo test --lib --no-run
       - name: "🛡️ Security · hostile .docx reader (ZIP bombs, nested XML, fuzzing, truncated files)"
         if: always()
-        run: set -o pipefail; cargo test --lib engine::security_tests -- --test-threads=1 2>&1 | tee rust-security.txt
+        run: 'set -o pipefail; cargo test --lib engine::security_tests -- --test-threads=1 2>&1 | tee rust-security.txt'
       - name: "🛡️ Security · file paths and size limits"
         if: always()
-        run: set -o pipefail; cargo test --lib documents::files -- --test-threads=1 2>&1 | tee rust-fs.txt
+        run: 'set -o pipefail; cargo test --lib documents::files -- --test-threads=1 2>&1 | tee rust-fs.txt'
       - name: "👤 Account · allowed external URLs and OAuth return on a local port"
         if: always()
-        run: set -o pipefail; cargo test --lib account:: -- --test-threads=1 2>&1 | tee rust-account.txt
+        run: 'set -o pipefail; cargo test --lib account:: -- --test-threads=1 2>&1 | tee rust-account.txt'
       - name: "🔔 Looma One · only allowed looma:// links"
         if: always()
-        run: set -o pipefail; cargo test --lib suite:: -- --test-threads=1 2>&1 | tee rust-looma-one.txt
+        run: 'set -o pipefail; cargo test --lib suite:: -- --test-threads=1 2>&1 | tee rust-looma-one.txt'
       - name: "🧠 Local AI · hardware recommendation, catalog validation and engine lookup"
         if: always()
-        run: set -o pipefail; cargo test --lib ai::local_ -- --test-threads=1 2>&1 | tee rust-local-ai.txt
+        run: 'set -o pipefail; cargo test --lib ai::local_ -- --test-threads=1 2>&1 | tee rust-local-ai.txt'
       - name: "🛡️ Security · MCP command validation (injection)"
         if: always()
         run: set -o pipefail; cargo test --lib command_validation_tests -- --test-threads=1 2>&1 | tee rust-cmd.txt
       - name: "🔌 MCP · stdio/HTTP client, sessions and timeouts"
         if: always()
-        run: set -o pipefail; cargo test --lib ai::mcp_client -- --test-threads=1 2>&1 | tee rust-mcp.txt
+        run: 'set -o pipefail; cargo test --lib ai::mcp_client -- --test-threads=1 2>&1 | tee rust-mcp.txt'
       - name: "🤖 AI · OpenAI, Anthropic and Gemini formats + mock server"
         if: always()
-        run: set -o pipefail; cargo test --lib ai::agent -- --test-threads=1 2>&1 | tee rust-ai.txt
+        run: 'set -o pipefail; cargo test --lib ai::agent -- --test-threads=1 2>&1 | tee rust-ai.txt'
       - name: "✍️ Spell checking · checker and suggestion engine"
         if: always()
-        run: set -o pipefail; cargo test --lib spelling:: -- --test-threads=1 2>&1 | tee rust-spell.txt
+        run: 'set -o pipefail; cargo test --lib spelling:: -- --test-threads=1 2>&1 | tee rust-spell.txt'
       - name: "📐 Document engine · reading, layout, tables and writing"
         if: always()
         run: 'set -o pipefail; cargo test --lib engine:: -- --test-threads=1 --skip security_tests 2>&1 | tee rust-engine.txt'

@@ -269,7 +269,10 @@ portable editions, with GitHub Actions:
   the tag is created automatically, the release is published and the website is notified. If the three files do not
   agree on the version, the workflow stops before building.
 - **Every other push to `main`** publishes a `build-N` pre-release (the latest 10 are kept). The website is not notified.
-- **Pushing a `v*` tag by hand** still works. The tag must be exactly `v` plus the version in `tauri.conf.json`.
+- **Do not create version tags by hand**: the workflow creates them. A local tag with the same name as the one it
+  creates makes Git stop with `would clobber existing tag`. To let GitHub's tags always win in your clone, run once:
+  `git config --add remote.origin.fetch '+refs/tags/*:refs/tags/*'`. Pushing a `v*` tag yourself still works, but it
+  must be exactly `v` plus the version in `tauri.conf.json`.
 - When a stable release finishes, the `notify-site` job notifies the website ([`Boxode/looma-website`](https://github.com/Boxode/looma-website)),
   which updates its download buttons, sizes, hashes and version on its own. It requires the `SITE_DISPATCH_TOKEN` secret.
 - It can also be launched manually from *Actions → Build and release → Run workflow*.
