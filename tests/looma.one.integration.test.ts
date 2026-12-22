@@ -4,8 +4,8 @@ async function loadStore() {
   vi.resetModules();
   localStorage.clear();
   delete (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__;
-  const mod = await import('@/store/useAiMcpStore');
-  const svc = await import('@/services/ai/aiMcpService');
+  const mod = await import('@/modules/ai-assistant/store/useAiMcpStore');
+  const svc = await import('@/modules/ai-assistant/services/aiMcpService');
   const store = mod.useAiMcpStore;
   store.setState({
     config: {
@@ -47,14 +47,14 @@ describe('IA compartida con Looma One (modo automático)', () => {
 describe('contrato con Looma One (versión del repositorio)', () => {
   it('Docs lee el puerto y el token de la carpeta compartida y nunca confía en la URL del archivo', async () => {
     const fs = await import('node:fs');
-    const src = fs.readFileSync('src-tauri/src/commands/looma_gateway.rs', 'utf8');
+    const src = fs.readFileSync('src-tauri/src/suite/looma_gateway.rs', 'utf8');
     expect(src).toContain('tokens');
     expect(src).toContain('looma-docs');
     expect(src).toMatch(/http:\/\/127\.0\.0\.1:\{port\}\/v1/);
   });
   it('Docs no usa los puertos de Looma One (gateway 11430-11436, motor 11440+)', async () => {
     const fs = await import('node:fs');
-    const src = fs.readFileSync('src-tauri/src/commands/local_ai.rs', 'utf8');
+    const src = fs.readFileSync('src-tauri/src/ai/local_ai.rs', 'utf8');
     expect(src).toMatch(/LOCAL_AI_PORT: u16 = 11439/);
     expect(src).toMatch(/FALLBACK_PORT_START: u16 = 114[6-9]\d/);
   });
@@ -66,7 +66,7 @@ describe('versión de la aplicación', () => {
     const path = await import('node:path');
     const walk = (d: string): string[] =>
       fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-    const offenders = walk('src/ui').filter((f) => /\.tsx?$/.test(f) && /['"`>\s]v0\.\d+\.\d+\b/.test(fs.readFileSync(f, 'utf8')));
+    const offenders = walk('src').filter((f) => /\.tsx?$/.test(f) && /['"`>\s]v0\.\d+\.\d+\b/.test(fs.readFileSync(f, 'utf8')));
     expect(offenders).toEqual([]);
   });
 });

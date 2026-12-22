@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { lookupWordCorrection } from '@/services/spellcheck/dictionary';
+import { lookupWordCorrection } from '@/modules/spelling/services/dictionary';
 
 const none = new Set<string>();
 describe('lookupWordCorrection', () => {

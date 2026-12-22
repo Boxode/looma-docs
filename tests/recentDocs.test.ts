@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from 'vitest';
-import { recentDocsService } from '@/services/io/recentDocsService';
+import { recentDocsService } from '@/modules/files/services/recentDocsService';
 
 describe('recentDocsService', () => {
   beforeEach(() => localStorage.clear());

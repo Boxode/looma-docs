@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { TEMPLATE_CATALOG, TEMPLATE_ALIASES, findTemplateMeta, buildCatalogTemplate } from '@/services/templates/catalog';
-import { buildDocumentTemplate } from '@/services/templates/documentTemplates';
+import { TEMPLATE_CATALOG, TEMPLATE_ALIASES, findTemplateMeta, buildCatalogTemplate } from '@/modules/templates/services/catalog';
+import { buildDocumentTemplate } from '@/modules/templates/services/documentTemplates';
 
 const AUTHOR = 'Fabián Martínez Test';
 

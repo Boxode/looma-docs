@@ -56,7 +56,7 @@ describe('frontend source code', () => {
     for (const f of srcFiles) expect(fs.readFileSync(f, 'utf8'), f).not.toContain('dangerouslySetInnerHTML');
   });
   it('document.write only receives sanitized HTML', () => {
-    const code = read('src/services/io/pdfExporter.ts');
+    const code = read('src/modules/printing/services/pdfExporter.ts');
     expect(code).toContain('sanitizeHtml(markup.bodyHtml)');
     expect(code).not.toMatch(/\$\{markup\.(bodyHtml|stylesHtml)\}/);
   });
@@ -97,7 +97,7 @@ describe('GitHub Actions workflows', () => {
 
 describe('Looma account', () => {
   it('the client only uses public keys, injected at build time (not embedded)', () => {
-    const cfg = read('src/config/account.ts');
+    const cfg = read('src/modules/account/config.ts');
     expect(cfg).toContain('import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY');
     expect(cfg).not.toMatch(/sb_publishable_[A-Za-z0-9]/);
     expect(read('.gitignore')).toMatch(/\.env\.local/);
@@ -105,7 +105,7 @@ describe('Looma account', () => {
     for (const line of read('.env.example').split(/\r?\n/).filter((l) => l && !l.startsWith('#'))) expect(line.split('=')[1] ?? '').toBe('');
   });
   it('the session is not stored under foreign localStorage keys and uses PKCE', () => {
-    const svc = read('src/services/account/accountService.ts');
+    const svc = read('src/modules/account/services/accountService.ts');
     expect(svc).toContain("flowType: 'pkce'");
     expect(svc).toContain("storageKey: 'looma_account_session'");
     expect(svc).toContain("http://127.0.0.1:");
@@ -115,7 +115,7 @@ describe('Looma account', () => {
 
 describe('template privacy', () => {
   it('no template embeds a personal author name in the code', () => {
-    for (const f of ['src/services/templates/catalog.ts', 'src/services/templates/documentTemplates.ts']) {
+    for (const f of ['src/modules/templates/services/catalog.ts', 'src/modules/templates/services/documentTemplates.ts']) {
       expect(read(f)).not.toMatch(/Fabi[aá]n|ctofa|contactofabian/i);
     }
   });
@@ -131,10 +131,10 @@ describe('versionado y actualizaciones', () => {
     expect(pkg).toMatch(/^\d+\.\d+\.\d+$/);
   });
   it('el aviso solo abre la web de Looma y enlaces looma:// de la lista cerrada de Rust', () => {
-    const cfg = read('src/config/update.ts');
+    const cfg = read('src/modules/updates/config.ts');
     expect(cfg).toContain("'https://getlooma.one/apps/docs'");
     const link = /LOOMA_ONE_UPDATE_LINK\s*=\s*'([^']+)'/.exec(cfg)?.[1];
-    expect(read('src-tauri/src/commands/looma_one.rs')).toContain(`"${link}"`);
+    expect(read('src-tauri/src/suite/looma_one.rs')).toContain(`"${link}"`);
   });
   it('las etiquetas de versión deben coincidir con la versión de la app', () => {
     expect(read('.github/workflows/release.yml')).toMatch(/tauri\.conf\.json/);

@@ -8,7 +8,7 @@ async function load(tag: string, installed = false) {
   vi.doMock('@tauri-apps/api/core', () => ({ invoke: vi.fn(async (cmd: string) => (cmd === 'looma_one_installed' ? installed : undefined)) }));
   vi.stubGlobal('fetch', vi.fn(async () => new Response(JSON.stringify(releases(tag)))));
   (window as unknown as Record<string, unknown>).__TAURI_INTERNALS__ = {};
-  const mod = await import('@/store/useUpdateStore');
+  const mod = await import('@/modules/updates/store/useUpdateStore');
   const core = await import('@tauri-apps/api/core');
   return { store: mod.useUpdateStore, invoke: core.invoke as unknown as ReturnType<typeof vi.fn> };
 }

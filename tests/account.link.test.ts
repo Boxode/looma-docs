@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
-import { deriveDisplayName } from '@/services/account/displayName';
+import { deriveDisplayName } from '@/modules/account/services/displayName';
 
 describe('deriveDisplayName', () => {
   it('prefers the full account name (the same one requested on the web)', () => {
@@ -34,7 +34,7 @@ describe('linking the user name to the account', () => {
   });
 
   async function load() {
-    const [{ useDocumentStore }, acc] = await Promise.all([import('@/store/useDocumentStore'), import('@/store/useAccountStore')]);
+    const [{ useDocumentStore }, acc] = await Promise.all([import('@/modules/document/store/useDocumentStore'), import('@/modules/account/store/useAccountStore')]);
     return { doc: useDocumentStore, acc };
   }
   const user = (name: string) => ({ id: 'u1', email: 'ana@looma.one', name, provider: 'email' });

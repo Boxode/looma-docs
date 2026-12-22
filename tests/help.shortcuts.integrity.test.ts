@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { SHORTCUTS, SHORTCUT_GROUP_LABELS } from '@/logic/shortcuts';
-import { ARTICLES, ARTICLE_CATEGORIES, TROUBLESHOOTING, TUTORIALS, WORD_DIFFERENCES } from '@/ui/dialogs/help/helpContent';
+import { SHORTCUTS, SHORTCUT_GROUP_LABELS } from '@/modules/editor/core/shortcuts';
+import { ARTICLES, ARTICLE_CATEGORIES, TROUBLESHOOTING, TUTORIALS, WORD_DIFFERENCES } from '@/modules/help/helpContent';
 
 describe('shortcut catalog', () => {
   it('every shortcut has keys, a description and a valid group', () => {

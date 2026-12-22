@@ -3,7 +3,7 @@ import { describe, it, expect, beforeAll } from 'vitest';
 import nspell from 'nspell';
 import fs from 'node:fs';
 import path from 'node:path';
-import { rankSuggestions, stripAccents, phoneticKey, weightedDistance } from '@/services/spellcheck/suggestionEngine';
+import { rankSuggestions, stripAccents, phoneticKey, weightedDistance } from '@/modules/spelling/services/suggestionEngine';
 
 const dir = path.resolve(import.meta.dirname, '../public/dict');
 let es: ReturnType<typeof nspell>;

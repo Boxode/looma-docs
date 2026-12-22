@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { sanitizeHtml, sanitizeCss, isSafeUrl } from '@/services/security/htmlSanitizer';
+import { sanitizeHtml, sanitizeCss, isSafeUrl } from '@/shared/security/htmlSanitizer';
 
 describe('isSafeUrl', () => {
   it.each(['https://a.com', 'http://a.com/x?y=1', 'mailto:a@b.c', '#ancla', 'img/a.png', '/ruta', 'data:image/png;base64,AAAA', ''])('permite %s', (u) => {

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { parseVersion, compareVersions, pickLatestStable, isNewer } from '@/services/update/versioning';
-import { checkForUpdate } from '@/services/update/updateService';
+import { parseVersion, compareVersions, pickLatestStable, isNewer } from '@/modules/updates/services/versioning';
+import { checkForUpdate } from '@/modules/updates/services/updateService';
 
 describe('parseVersion', () => {
   it.each(['1.2.3', 'v1.2.3', '0.0.1', '10.20.30', 'v1.0.0-beta.1', '1.0.0+build5'])('acepta %s', (v) => expect(parseVersion(v)).not.toBeNull());

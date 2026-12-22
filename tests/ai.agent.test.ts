@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { formatMcpResult } from '@/services/ai/agentRunner';
-import { DOCUMENT_TOOLS, isDocumentTool, DOC_TOOL_PREFIX } from '@/services/ai/documentTools';
-import { DEFAULT_AI_CONFIG, makeDocMemoryId } from '@/services/ai/aiMcpService';
+import { formatMcpResult } from '@/modules/ai-assistant/services/agentRunner';
+import { DOCUMENT_TOOLS, isDocumentTool, DOC_TOOL_PREFIX } from '@/modules/ai-assistant/services/documentTools';
+import { DEFAULT_AI_CONFIG, makeDocMemoryId } from '@/modules/ai-assistant/services/aiMcpService';
 
 describe('formatMcpResult', () => {
   it('plain text, null and string', () => {

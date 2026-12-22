@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseSharedIdentity } from '@/services/account/loomaOneAccount';
+import { parseSharedIdentity } from '@/modules/account/services/loomaOneAccount';
 
 const PNG = 'data:image/png;base64,iVBORw0KGgo=';
 

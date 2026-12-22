@@ -11,10 +11,10 @@ async function load(edition: 'portable' | 'full') {
   vi.stubEnv('VITE_LOOMA_EDITION', edition);
   vi.resetModules();
   const [ed, help, tpl, sc] = await Promise.all([
-    import('@/config/edition'),
-    import('@/ui/dialogs/help/helpContent'),
-    import('@/services/templates/documentTemplates'),
-    import('@/logic/shortcuts'),
+    import('@/shared/config/edition'),
+    import('@/modules/help/helpContent'),
+    import('@/modules/templates/services/documentTemplates'),
+    import('@/modules/editor/core/shortcuts'),
   ]);
   return { ed, help, tpl, sc };
 }
@@ -75,9 +75,10 @@ describe('portable: AI code is not compiled in Rust', () => {
     const lib = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
     expect(lib).toContain('#[cfg(not(feature = "ai"))]');
     const portablePart = lib.split('#[cfg(not(feature = "ai"))]')[1];
-    expect(portablePart).not.toMatch(/ai_|mcp_|local_ai_/);
-    const mod = fs.readFileSync('src-tauri/src/commands/mod.rs', 'utf8');
-    for (const m of ['ai_agent', 'local_ai', 'mcp', 'mcp_client']) expect(mod).toMatch(new RegExp(`#\\[cfg\\(feature = "ai"\\)\\]\\s*\\npub mod ${m};`));
+    expect(portablePart).not.toMatch(/\bai::|ai_|mcp_|local_ai_|looma_gateway/);
+    expect(lib).toMatch(/#\[cfg\(feature = "ai"\)\]\s*\npub mod ai;/);
+    const suite = fs.readFileSync('src-tauri/src/suite/mod.rs', 'utf8');
+    expect(suite).toMatch(/#\[cfg\(feature = "ai"\)\]\s*\npub mod looma_gateway;/);
     const cargo = fs.readFileSync('src-tauri/Cargo.toml', 'utf8');
     expect(cargo).toMatch(/ureq = \{[^}]*optional = true/);
   });

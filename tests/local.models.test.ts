@@ -1,8 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
-import { groupLocalModels, modelRoleLabel, formatGb, describeHardware } from '@/services/ai/localModels';
-import type { LocalModelInfo } from '@/services/ai/aiMcpService';
+import { groupLocalModels, modelRoleLabel, formatGb, describeHardware } from '@/modules/ai-assistant/services/localModels';
+import type { LocalModelInfo } from '@/modules/ai-assistant/services/aiMcpService';
 
 const catalog = JSON.parse(fs.readFileSync(path.resolve(__dirname, '../catalog/local-models.json'), 'utf8')) as {
   version: number;
