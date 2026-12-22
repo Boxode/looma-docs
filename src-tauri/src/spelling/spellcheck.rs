@@ -1,8 +1,8 @@
 use std::collections::{HashMap, HashSet};
 use std::path::PathBuf;
 use std::sync::{OnceLock, RwLock};
-use crate::commands::paths::data_dir;
-use crate::models::{SpellcheckIssueResult, SpellcheckWordInput};
+use crate::platform::paths::data_dir;
+use crate::spelling::types::{SpellcheckIssueResult, SpellcheckWordInput};
 
 static USER_DICT: OnceLock<RwLock<HashSet<String>>> = OnceLock::new();
 static SESSION_IGNORED: OnceLock<RwLock<HashSet<String>>> = OnceLock::new();
@@ -742,7 +742,7 @@ fn edit_distance(a: &str, b: &str) -> usize {
 
 /// Varias sugerencias ordenadas (más probable primero) con el motor propio de `spell_suggest`.
 pub fn suggest_many_for(word: &str, prev: Option<&str>, max: usize) -> Vec<String> {
-    use crate::commands::spell_suggest::{rank_suggestions, SuggestOptions};
+    use crate::spelling::suggest::{rank_suggestions, SuggestOptions};
     let key = edge_trim(word.trim()).to_string();
     if key.is_empty() {
         return vec![];

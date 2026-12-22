@@ -76,7 +76,7 @@ pub async fn session_proof_pages(
     pages: Vec<usize>,
 ) -> Result<Vec<PageProof>, String> {
     // Los diccionarios se cargan fuera del bloqueo de la sesión (la primera vez tardan unos ms).
-    let _ = tauri::async_runtime::spawn_blocking(crate::commands::spellcheck::load_dictionaries_blocking).await;
+    let _ = tauri::async_runtime::spawn_blocking(crate::spelling::spellcheck::load_dictionaries_blocking).await;
     let mut guard = state
         .0
         .lock()
@@ -90,7 +90,7 @@ pub async fn session_proof_scan(
     state: State<'_, AppSessionState>,
     pages: Vec<usize>,
 ) -> Result<Vec<PageProof>, String> {
-    let _ = tauri::async_runtime::spawn_blocking(crate::commands::spellcheck::load_dictionaries_blocking).await;
+    let _ = tauri::async_runtime::spawn_blocking(crate::spelling::spellcheck::load_dictionaries_blocking).await;
     let mut guard = state
         .0
         .lock()

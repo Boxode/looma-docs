@@ -1,4 +1,4 @@
-use crate::models::DocumentStats;
+use crate::documents::types::DocumentStats;
 
 /// Análisis de texto en una sola pasada UTF-8 fuera del hilo de UI (spawn_blocking).
 #[tauri::command]

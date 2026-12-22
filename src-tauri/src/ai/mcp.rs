@@ -32,6 +32,9 @@ pub struct McpServerConfig {
     pub command: String,
     pub args: Vec<String>,
     pub auth_header: String,
+    /// Variables de entorno adicionales para un servidor stdio (suelen llevar claves: nunca se muestran en errores).
+    #[serde(default)]
+    pub env: std::collections::BTreeMap<String, String>,
     pub enabled: bool,
 }
 
@@ -60,7 +63,7 @@ impl Default for AiConfig {
             copilot_enabled: true,
             use_mcp_in_suggestions: true,
             providers: vec![
-                crate::commands::looma_gateway::default_provider(),
+                crate::suite::looma_gateway::default_provider(),
                 AiProviderConfig {
                     id: "looma-local".to_string(),
                     name: "Looma IA Integrada (Local)".to_string(),
@@ -231,7 +234,7 @@ pub(crate) fn now_secs() -> u64 {
         .unwrap_or(0)
 }
 
-pub(crate) use crate::commands::paths::data_dir;
+pub(crate) use crate::platform::paths::data_dir;
 
 fn config_path() -> PathBuf {
     data_dir().join("ai_config.json")
@@ -244,8 +247,8 @@ fn memory_path() -> PathBuf {
 pub(crate) fn load_config_disk() -> AiConfig {
     let mut cfg = load_config_file();
     // Servidores MCP compartidos desde Looma One (no se guardan: se piden cada vez).
-    cfg.mcp_servers.retain(|s| !crate::commands::looma_gateway::is_shared_mcp(s));
-    cfg.mcp_servers.extend(crate::commands::looma_gateway::shared_mcp_servers());
+    cfg.mcp_servers.retain(|s| !crate::suite::looma_gateway::is_shared_mcp(s));
+    cfg.mcp_servers.extend(crate::suite::looma_gateway::shared_mcp_servers());
     cfg
 }
 
@@ -267,10 +270,10 @@ fn load_config_file() -> AiConfig {
                     },
                 );
             }
-            if !cfg.providers.iter().any(|p| p.id == crate::commands::looma_gateway::PROVIDER_ID) {
+            if !cfg.providers.iter().any(|p| p.id == crate::suite::looma_gateway::PROVIDER_ID) {
                 // Tras «Looma IA Integrada» (si está) para no cambiar el orden que la persona ya conoce.
                 let at = cfg.providers.iter().position(|p| p.id == "looma-local").map(|i| i + 1).unwrap_or(0);
-                cfg.providers.insert(at, crate::commands::looma_gateway::default_provider());
+                cfg.providers.insert(at, crate::suite::looma_gateway::default_provider());
             }
             return cfg;
         }
@@ -280,7 +283,7 @@ fn load_config_file() -> AiConfig {
 
 pub(crate) fn save_config_disk(cfg: &AiConfig) -> Result<(), String> {
     let mut cfg = cfg.clone();
-    cfg.mcp_servers.retain(|s| !crate::commands::looma_gateway::is_shared_mcp(s));
+    cfg.mcp_servers.retain(|s| !crate::suite::looma_gateway::is_shared_mcp(s));
     let json = serde_json::to_string_pretty(&cfg).map_err(|e| e.to_string())?;
     std::fs::write(config_path(), json).map_err(|e| format!("Error al guardar configuración IA/MCP: {e}"))
 }
@@ -457,7 +460,7 @@ fn call_ai_provider(
     max_tokens: u32,
 ) -> Result<String, String> {
     // «Looma One»: se convierte en un proveedor compatible con OpenAI que apunta al gateway local.
-    let resolved = crate::commands::looma_gateway::resolve(provider)?;
+    let resolved = crate::suite::looma_gateway::resolve(provider)?;
     let provider = &resolved;
     let agent = build_http_agent();
 
@@ -655,8 +658,8 @@ pub fn ai_list_doc_memories() -> Vec<DocumentMemorySummary> {
 pub async fn mcp_connect_server(server: McpServerConfig) -> Result<McpConnectResult, String> {
     tauri::async_runtime::spawn_blocking(move || {
         // Conexión explícita = sesión nueva (descarta la anterior por si cambió la configuración)
-        super::mcp_client::close_server(&server.id);
-        let (protocol_version, server_name, tools) = super::mcp_client::with_session(&server, |s| {
+        crate::ai::mcp_client::close_server(&server.id);
+        let (protocol_version, server_name, tools) = crate::ai::mcp_client::with_session(&server, |s| {
             let tools = s.list_tools()?;
             Ok((s.protocol_version.clone(), s.server_name.clone(), tools))
         })?;
@@ -678,7 +681,7 @@ pub async fn mcp_call_tool(
     arguments: Value,
 ) -> Result<Value, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        super::mcp_client::with_session(&server, |s| s.call_tool(&tool_name, arguments.clone()))
+        crate::ai::mcp_client::with_session(&server, |s| s.call_tool(&tool_name, arguments.clone()))
     })
     .await
     .map_err(|e| e.to_string())?
@@ -686,7 +689,7 @@ pub async fn mcp_call_tool(
 
 #[tauri::command]
 pub fn mcp_disconnect_server(server_id: String) {
-    super::mcp_client::close_server(&server_id);
+    crate::ai::mcp_client::close_server(&server_id);
 }
 
 /// Guarda un intercambio del chat en la memoria del documento (el bucle del agente vive en el front).
@@ -822,9 +825,9 @@ pub async fn ai_suggest_inline(request: InlineSuggestRequest) -> Result<InlineSu
             request.document_excerpt.chars().take(2400).collect::<String>(),
             tail
         );
-        let step = super::ai_agent::ChatStepRequest {
+        let step = crate::ai::agent::ChatStepRequest {
             system,
-            messages: vec![super::ai_agent::ChatMsg { role: "user".into(), content: user, tool_calls: vec![], tool_call_id: None, name: None }],
+            messages: vec![crate::ai::agent::ChatMsg { role: "user".into(), content: user, tool_calls: vec![], tool_call_id: None, name: None }],
             tools: vec![],
             max_tokens: Some(120),
             temperature: Some(0.3),
@@ -832,7 +835,7 @@ pub async fn ai_suggest_inline(request: InlineSuggestRequest) -> Result<InlineSu
             title: None,
             file_path: None,
         };
-        match super::ai_agent::run_chat_step(&provider, &step) {
+        match crate::ai::agent::run_chat_step(&provider, &step) {
             Ok(res) => {
                 let mut text = res.text.trim_matches(|c| c == '"' || c == '\n' || c == '\r').to_string();
                 // El modelo a veces repite el final del texto: se recorta la parte solapada.

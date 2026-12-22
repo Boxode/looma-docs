@@ -8,10 +8,10 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 use tauri::{AppHandle, Emitter, Manager, State};
 
-use crate::commands::local_models::{
+use crate::ai::local_models::{
     self, assess, parse_catalog, recommend, roles, sort_for_display, Catalog, Hardware,
 };
-use crate::commands::mcp::{build_http_agent, data_dir, load_config_disk, save_config_disk};
+use crate::ai::mcp::{build_http_agent, data_dir, load_config_disk, save_config_disk};
 
 const LOCAL_AI_PORT: u16 = 11439;
 // Looma One usa 11430-11436 (gateway) y 11440+ (su motor): Docs se queda con 11439 y, si está ocupado, con 11460+.
@@ -143,7 +143,7 @@ fn locate_model(filename: &str, size_mb: u64) -> Option<(PathBuf, bool)> {
     if model_file_ok(&own, size_mb) {
         return Some((own, false));
     }
-    let shared = crate::commands::looma_gateway::suite_models_dir()?.join(filename);
+    let shared = crate::suite::looma_gateway::suite_models_dir()?.join(filename);
     model_file_ok(&shared, size_mb).then_some((shared, true))
 }
 
@@ -678,7 +678,7 @@ fn build_status(state: &LocalAiState) -> LocalAiStatus {
         catalog_source: source.to_string(),
         catalog_version: catalog.version,
         catalog_updated: catalog.updated,
-        looma_one_available: crate::commands::looma_gateway::available(),
+        looma_one_available: crate::suite::looma_gateway::available(),
     }
 }
 

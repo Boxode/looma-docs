@@ -1,5 +1,5 @@
 //! Motor de sugerencias ortográficas (español + inglés), independiente del diccionario concreto.
-//! Es el equivalente en Rust de `src/services/spellcheck/suggestionEngine.ts` (mismo algoritmo):
+//! Es el equivalente en Rust de `src/modules/spelling/services/suggestionEngine.ts` (mismo algoritmo):
 //! candidatos propios (confusiones fonéticas, tildes, transposiciones, letras de más/menos, teclas vecinas),
 //! validados contra el diccionario y ordenados por un coste de edición ponderado.
 

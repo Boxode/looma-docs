@@ -2692,7 +2692,7 @@ mod proofing_tests {
     #[test]
     fn open_is_instant_and_proofing_is_incremental() {
         let Ok(bytes) = std::fs::read(r"C:\Users\ctofa\Downloads\Videojuegos_Tendencia_2026-v3.docx") else { return };
-        crate::commands::spellcheck::load_dictionaries_blocking();
+        crate::spelling::spellcheck::load_dictionaries_blocking();
         let mut s = EditorSession::default();
         let t = std::time::Instant::now();
         let snap = s.open_docx(&bytes).unwrap();

@@ -7,7 +7,7 @@
 use serde::{Deserialize, Serialize};
 use std::path::{Path, PathBuf};
 
-use super::fs::validate_document_path;
+use crate::documents::files::validate_document_path;
 
 const MAX_ITEMS: usize = 12;
 

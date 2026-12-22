@@ -3,7 +3,7 @@
 //! El bucle del agente vive en el front (necesita tocar el editor); aquí solo se hace UN paso:
 //! mensajes neutrales + herramientas → texto y/o llamadas a herramientas, en el formato de cada proveedor.
 
-use super::mcp::{build_agent_with_timeouts, load_config_disk, AiProviderConfig};
+use crate::ai::mcp::{build_agent_with_timeouts, load_config_disk, AiProviderConfig};
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Map, Value};
 
@@ -409,7 +409,7 @@ fn http_error(provider: &AiProviderConfig, err: ureq::Error) -> String {
                 })
                 .unwrap_or_else(|| body.chars().take(260).collect());
             let hint = match code {
-                401 | 403 if provider.id == super::looma_gateway::PROVIDER_ID => " Looma One cambió o revocó el acceso de Docs; vuelve a intentarlo (si sigue, revisa «IA y MCP → Apps conectadas» en Looma One).",
+                401 | 403 if provider.id == crate::suite::looma_gateway::PROVIDER_ID => " Looma One cambió o revocó el acceso de Docs; vuelve a intentarlo (si sigue, revisa «IA y MCP → Apps conectadas» en Looma One).",
                 401 | 403 => " Revisa la API Key del proveedor.",
                 404 => " Revisa el nombre del modelo y la URL base.",
                 429 => " Se alcanzó el límite de uso del proveedor; espera un momento o revisa tu plan.",
@@ -419,7 +419,7 @@ fn http_error(provider: &AiProviderConfig, err: ureq::Error) -> String {
         }
         ureq::Error::Transport(t) => {
             let msg = t.message().unwrap_or("error de red o tiempo de espera agotado");
-            if provider.id == super::looma_gateway::PROVIDER_ID {
+            if provider.id == crate::suite::looma_gateway::PROVIDER_ID {
                 "Looma One dejó de responder. Comprueba que sigue abierto (o elige otro proveedor).".to_string()
             } else if provider.id == "looma-local" {
                 "La IA local no está iniciada. Abre «Modelos IA» y pulsa «Activar» en un modelo local.".to_string()
@@ -444,7 +444,7 @@ fn check_credentials(provider: &AiProviderConfig) -> Result<(), String> {
 
 pub fn run_chat_step(provider: &AiProviderConfig, req: &ChatStepRequest) -> Result<ChatStepResponse, String> {
     // «Looma One»: se convierte en un proveedor compatible con OpenAI que apunta al gateway local.
-    let resolved = super::looma_gateway::resolve(provider)?;
+    let resolved = crate::suite::looma_gateway::resolve(provider)?;
     let provider = &resolved;
     check_credentials(provider)?;
     let agent = build_agent_with_timeouts(15, 120, 30);
@@ -516,7 +516,7 @@ pub fn run_chat_step(provider: &AiProviderConfig, req: &ChatStepRequest) -> Resu
 
 /// Elige el proveedor a usar: el que la persona marcó o, si Looma One está abierto y no eligió otro a mano, el de Looma One.
 /// Devuelve también el proveedor «de respaldo» (el marcado) cuando se eligió Looma One automáticamente.
-pub fn pick_provider(cfg: &super::mcp::AiConfig, gateway_up: bool) -> Result<(AiProviderConfig, Option<AiProviderConfig>), String> {
+pub fn pick_provider(cfg: &crate::ai::mcp::AiConfig, gateway_up: bool) -> Result<(AiProviderConfig, Option<AiProviderConfig>), String> {
     let chosen = cfg
         .providers
         .iter()
@@ -524,8 +524,8 @@ pub fn pick_provider(cfg: &super::mcp::AiConfig, gateway_up: bool) -> Result<(Ai
         .or_else(|| cfg.providers.first())
         .cloned()
         .ok_or_else(|| "No hay ningún proveedor IA configurado.".to_string())?;
-    if cfg.auto_looma_one && gateway_up && chosen.vendor != super::looma_gateway::VENDOR {
-        if let Some(one) = cfg.providers.iter().find(|p| p.vendor == super::looma_gateway::VENDOR && p.enabled) {
+    if cfg.auto_looma_one && gateway_up && chosen.vendor != crate::suite::looma_gateway::VENDOR {
+        if let Some(one) = cfg.providers.iter().find(|p| p.vendor == crate::suite::looma_gateway::VENDOR && p.enabled) {
             return Ok((one.clone(), Some(chosen)));
         }
     }
@@ -534,19 +534,19 @@ pub fn pick_provider(cfg: &super::mcp::AiConfig, gateway_up: bool) -> Result<(Ai
 
 pub fn active_provider() -> Result<AiProviderConfig, String> {
     let cfg = load_config_disk();
-    pick_provider(&cfg, super::looma_gateway::available()).map(|(p, _)| p)
+    pick_provider(&cfg, crate::suite::looma_gateway::available()).map(|(p, _)| p)
 }
 
 #[tauri::command]
 pub async fn ai_chat_step(mut request: ChatStepRequest) -> Result<ChatStepResponse, String> {
     tauri::async_runtime::spawn_blocking(move || {
         let cfg = load_config_disk();
-        let (provider, fallback) = pick_provider(&cfg, super::looma_gateway::available())?;
+        let (provider, fallback) = pick_provider(&cfg, crate::suite::looma_gateway::available())?;
         if let Some(doc_id) = request.doc_id.clone() {
-            let mut map = super::mcp::load_memory_map();
+            let mut map = crate::ai::mcp::load_memory_map();
             let title = request.title.clone().unwrap_or_default();
-            let mem = super::mcp::get_or_create_doc_memory(&mut map, &doc_id, &title, request.file_path.clone()).clone();
-            request.system = format!("{}\n\n{}", super::mcp::build_memory_system_prompt(&mem, None), request.system);
+            let mem = crate::ai::mcp::get_or_create_doc_memory(&mut map, &doc_id, &title, request.file_path.clone()).clone();
+            request.system = format!("{}\n\n{}", crate::ai::mcp::build_memory_system_prompt(&mem, None), request.system);
         }
         match run_chat_step(&provider, &request) {
             // Looma One estaba abierto pero no pudo responder (sin modelo, ocupado…): se sigue con el proveedor de siempre.
@@ -584,7 +584,7 @@ pub async fn ai_test_provider(provider: AiProviderConfig) -> Result<String, Stri
 #[tauri::command]
 pub async fn ai_list_models(provider: AiProviderConfig) -> Result<Vec<String>, String> {
     tauri::async_runtime::spawn_blocking(move || {
-        let provider = super::looma_gateway::resolve(&provider)?;
+        let provider = crate::suite::looma_gateway::resolve(&provider)?;
         if provider.vendor != "custom" && provider.api_key.trim().is_empty() {
             return Err(format!("Falta la API Key de {}.", provider.name));
         }
@@ -665,8 +665,8 @@ mod tests {
         }
     }
 
-    fn cfg_with(active: &str, auto: bool) -> super::super::mcp::AiConfig {
-        let mut c = super::super::mcp::AiConfig::default();
+    fn cfg_with(active: &str, auto: bool) -> crate::ai::mcp::AiConfig {
+        let mut c = crate::ai::mcp::AiConfig::default();
         c.active_provider_id = active.to_string();
         c.auto_looma_one = auto;
         c
@@ -705,7 +705,7 @@ mod tests {
     #[test]
     fn la_configuracion_antigua_sin_el_campo_arranca_en_automatico() {
         let json = r#"{"activeProviderId":"google","copilotEnabled":true,"useMcpInSuggestions":true,"providers":[],"mcpServers":[]}"#;
-        let c: super::super::mcp::AiConfig = serde_json::from_str(json).unwrap();
+        let c: crate::ai::mcp::AiConfig = serde_json::from_str(json).unwrap();
         assert!(c.auto_looma_one);
     }
 

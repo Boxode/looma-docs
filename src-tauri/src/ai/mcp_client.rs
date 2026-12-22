@@ -9,7 +9,7 @@
 //! - `tools/list` con paginación (`nextCursor`).
 //! - Pool de sesiones por servidor para no relanzar `npx` en cada llamada.
 
-use super::mcp::{build_agent_with_timeouts, McpServerConfig, McpToolInfo};
+use crate::ai::mcp::{build_agent_with_timeouts, McpServerConfig, McpToolInfo};
 use serde_json::{json, Value};
 use std::collections::HashMap;
 use std::io::{BufRead, BufReader, Write};
@@ -48,12 +48,13 @@ enum Transport {
 
 fn fingerprint(server: &McpServerConfig) -> String {
     format!(
-        "{}|{}|{}|{}|{}",
+        "{}|{}|{}|{}|{}|{:?}",
         server.transport,
         server.url.trim(),
         server.command.trim(),
         server.args.join("\u{1f}"),
-        server.auth_header.trim()
+        server.auth_header.trim(),
+        server.env
     )
 }
 
@@ -154,12 +155,55 @@ pub fn validate_stdio_command(command: &str, args: &[String]) -> Result<(), Stri
     Ok(())
 }
 
+/// Valida las variables de entorno de un servidor stdio. Los errores solo nombran la variable, nunca su valor.
+pub fn validate_stdio_env(env: &std::collections::BTreeMap<String, String>) -> Result<(), String> {
+    if env.len() > 64 {
+        return Err("Demasiadas variables de entorno para el servidor MCP.".to_string());
+    }
+    for (name, value) in env {
+        let valid_name = !name.is_empty()
+            && name.len() <= 128
+            && !name.starts_with(|c: char| c.is_ascii_digit())
+            && name.chars().all(|c| c.is_ascii_alphanumeric() || c == '_');
+        if !valid_name {
+            return Err("El nombre de una variable de entorno MCP no es válido (solo letras, números y «_»).".to_string());
+        }
+        if value.len() > 8192 || value.contains(['\n', '\r', '\0']) {
+            return Err(format!("El valor de la variable de entorno «{name}» no es válido."));
+        }
+    }
+    Ok(())
+}
+
+/// Entrecomilla un argumento con las reglas de Windows (las que aplican `CommandLineToArgvW` y Node).
+#[cfg(any(target_os = "windows", test))]
+fn quote_windows_arg(arg: &str) -> String {
+    if !arg.is_empty() && !arg.contains([' ', '\t', '"']) {
+        return arg.to_string();
+    }
+    let mut out = String::from("\"");
+    let mut slashes = 0;
+    for c in arg.chars() {
+        if c == '\\' {
+            slashes += 1;
+            continue;
+        }
+        // Las barras solo se duplican delante de una comilla.
+        out.push_str(&"\\".repeat(if c == '"' { slashes * 2 + 1 } else { slashes }));
+        slashes = 0;
+        out.push(c);
+    }
+    out.push_str(&"\\".repeat(slashes * 2));
+    out.push('"');
+    out
+}
+
 impl McpSession {
     /// Abre la conexión y completa el apretón de manos MCP.
     pub fn open(server: &McpServerConfig) -> Result<Self, String> {
         let fp = fingerprint(server);
         // Servidor compartido desde Looma One: URL del gateway local + token de Docs (se resuelve aquí, nunca se guarda).
-        let resolved = crate::commands::looma_gateway::resolve_mcp(server)?;
+        let resolved = crate::suite::looma_gateway::resolve_mcp(server)?;
         let server = &resolved;
         let mut session = if server.transport == "stdio" {
             Self::spawn_stdio(server, fp)?
@@ -190,7 +234,7 @@ impl McpSession {
             json!({
                 "protocolVersion": CLIENT_PROTOCOL,
                 "capabilities": {},
-                "clientInfo": { "name": "Looma Docs", "version": "0.1.0" }
+                "clientInfo": { "name": "Looma Docs", "version": env!("CARGO_PKG_VERSION") }
             }),
             INIT_TIMEOUT,
         )?;
@@ -214,11 +258,19 @@ impl McpSession {
         if raw_cmd.is_empty() {
             return Err("Falta el comando del servidor MCP (por ejemplo npx).".to_string());
         }
+        validate_stdio_command(raw_cmd, &server.args)?;
+        validate_stdio_env(&server.env)?;
         #[cfg(target_os = "windows")]
         let mut cmd = {
             use std::os::windows::process::CommandExt;
             let mut c = Command::new("cmd");
-            c.arg("/C").arg(raw_cmd).args(&server.args);
+            // Con /S, cmd quita solo las comillas exteriores: así funcionan las rutas con espacios en el comando y en los argumentos.
+            let line = std::iter::once(raw_cmd)
+                .chain(server.args.iter().map(String::as_str))
+                .map(quote_windows_arg)
+                .collect::<Vec<_>>()
+                .join(" ");
+            c.raw_arg(format!("/S /C \"{line}\""));
             c.creation_flags(0x0800_0000); // CREATE_NO_WINDOW
             c
         };
@@ -228,6 +280,7 @@ impl McpSession {
             c.args(&server.args);
             c
         };
+        cmd.envs(&server.env);
         cmd.stdin(Stdio::piped()).stdout(Stdio::piped()).stderr(Stdio::piped());
         let mut child = cmd
             .spawn()
@@ -434,7 +487,7 @@ impl McpSession {
                 None => json!({}),
             };
             let res = self.request("tools/list", params, LIST_TIMEOUT)?;
-            out.extend(super::mcp::parse_mcp_tools(&res));
+            out.extend(crate::ai::mcp::parse_mcp_tools(&res));
             cursor = res.get("nextCursor").and_then(|c| c.as_str()).map(|s| s.to_string());
             if cursor.is_none() {
                 break;
@@ -594,6 +647,7 @@ mod e2e_tests {
             command: "node".into(),
             args: vec![fixture("mock_mcp_server.cjs")],
             auth_header: String::new(),
+            env: Default::default(),
             enabled: true,
         }
     }
@@ -612,6 +666,56 @@ mod e2e_tests {
         // after a server error the session is still usable
         assert!(with_session(&srv, |s| s.call_tool("echo", json!({"text":"x"}))).is_ok());
         close_server("t-stdio");
+    }
+
+    /// Starts the mock server from a folder with spaces and returns what it received.
+    fn inspect(srv: &McpServerConfig) -> Value {
+        let out = with_session(srv, |s| s.call_tool("inspect", json!({}))).expect("inspect");
+        close_server(&srv.id);
+        serde_json::from_str(out["content"][0]["text"].as_str().unwrap()).unwrap()
+    }
+
+    #[test]
+    fn stdio_supports_spaces_env_and_sends_the_real_version() {
+        let dir = std::env::temp_dir().join(format!("looma mcp con espacios {}", std::process::id()));
+        std::fs::create_dir_all(&dir).unwrap();
+        let script = dir.join("mock server.cjs");
+        std::fs::copy(fixture("mock_mcp_server.cjs"), &script).unwrap();
+        let folder = format!("{}{}", dir.to_string_lossy(), std::path::MAIN_SEPARATOR);
+
+        let mut srv = stdio_server("t-spaces");
+        srv.args = vec![script.to_string_lossy().into_owned(), folder.clone(), "a \"b\" c".into(), String::new()];
+        srv.env.insert("LOOMA_TEST_KEY".into(), "s3cr%PATH%&t = ok".into());
+        let seen = inspect(&srv);
+        assert_eq!(seen["argv"], json!([folder, "a \"b\" c", ""]));
+        assert_eq!(seen["env"], "s3cr%PATH%&t = ok");
+        assert_eq!(seen["client"]["version"], env!("CARGO_PKG_VERSION"));
+
+        // The command itself may also live in a folder with spaces (for example C:\Program Files).
+        #[cfg(target_os = "windows")]
+        {
+            let wrapper = dir.join("mi servidor.cmd");
+            std::fs::write(&wrapper, "@node \"%~dp0mock server.cjs\" %*\r\n").unwrap();
+            let mut srv = stdio_server("t-spaces-cmd");
+            srv.command = wrapper.to_string_lossy().into_owned();
+            srv.args = vec!["C:\\Mis documentos".into(), "fin".into()];
+            assert_eq!(inspect(&srv)["argv"], json!(["C:\\Mis documentos", "fin"]));
+        }
+        let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn dangerous_commands_never_start_a_process() {
+        let mut srv = stdio_server("t-inject");
+        srv.args.push("x & calc".into());
+        assert!(McpSession::open(&srv).err().unwrap().contains("caracteres no permitidos"));
+        let mut srv = stdio_server("t-inject-cmd");
+        srv.command = "node & calc".into();
+        assert!(McpSession::open(&srv).err().unwrap().contains("caracteres no permitidos"));
+        let mut srv = stdio_server("t-inject-env");
+        srv.env.insert("CLAVE".into(), "secreto\notra".into());
+        let err = McpSession::open(&srv).err().unwrap();
+        assert!(err.contains("CLAVE") && !err.contains("secreto"), "{err}");
     }
 
     #[test]
@@ -664,7 +768,7 @@ mod e2e_tests {
             }
             log
         });
-        let srv = McpServerConfig { id: "t-http".into(), name: "h".into(), transport: "http".into(), url: format!("http://127.0.0.1:{port}/mcp"), command: String::new(), args: vec![], auth_header: "tok".into(), enabled: true };
+        let srv = McpServerConfig { id: "t-http".into(), name: "h".into(), transport: "http".into(), url: format!("http://127.0.0.1:{port}/mcp"), command: String::new(), args: vec![], auth_header: "tok".into(), env: Default::default(), enabled: true };
         let mut s = McpSession::open(&srv).expect("open");
         assert_eq!(s.server_name, "http-mock");
         let tools = s.list_tools().expect("tools");
@@ -681,7 +785,7 @@ mod e2e_tests {
 
 #[cfg(test)]
 mod command_validation_tests {
-    use super::validate_stdio_command;
+    use super::{quote_windows_arg, validate_stdio_command, validate_stdio_env};
 
     fn v(c: &str, a: &[&str]) -> Result<(), String> {
         validate_stdio_command(c, &a.iter().map(|s| s.to_string()).collect::<Vec<_>>())
@@ -692,6 +796,32 @@ mod command_validation_tests {
         assert!(v("npx", &["-y", "@modelcontextprotocol/server-filesystem", "C:\\Users\\a\\Docs"]).is_ok());
         assert!(v("node", &["server.js", "--port=3000"]).is_ok());
         assert!(v("uvx", &["mcp-server-fetch"]).is_ok());
+    }
+
+    #[test]
+    fn quotes_windows_arguments() {
+        assert_eq!(quote_windows_arg("-y"), "-y");
+        assert_eq!(quote_windows_arg(r"C:\a\b"), r"C:\a\b");
+        assert_eq!(quote_windows_arg(r"C:\Mis documentos\"), r#""C:\Mis documentos\\""#);
+        assert_eq!(quote_windows_arg(r#"a "b""#), r#""a \"b\"""#);
+        assert_eq!(quote_windows_arg(""), "\"\"");
+    }
+
+    #[test]
+    fn validates_environment_variables() {
+        let one = |k: &str, v: &str| validate_stdio_env(&[(k.to_string(), v.to_string())].into_iter().collect());
+        assert!(one("API_KEY", "a=b & c%").is_ok());
+        for bad in ["", "1A", "A B", "A=B", "A-B", "A\0"] {
+            assert!(one(bad, "x").is_err(), "should reject {bad:?}");
+        }
+        assert!(one("A", "x\0y").is_err());
+        assert!(one("A", "x\ny").is_err());
+    }
+
+    #[test]
+    fn a_config_saved_before_env_existed_still_loads() {
+        let raw = r#"{"id":"a","name":"n","transport":"stdio","url":"","command":"npx","args":[],"authHeader":"","enabled":true}"#;
+        assert!(serde_json::from_str::<crate::ai::mcp::McpServerConfig>(raw).unwrap().env.is_empty());
     }
 
     #[test]

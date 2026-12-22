@@ -1,7 +1,7 @@
 use std::fs;
 use std::path::{Path, PathBuf};
 use base64::prelude::*;
-use crate::models::{FileResult, SaveResult};
+use crate::documents::types::{FileResult, SaveResult};
 
 /// Tamaño máximo de un documento que se abre (evita agotar la memoria con archivos gigantes).
 pub const MAX_OPEN_BYTES: u64 = 256 * 1024 * 1024;

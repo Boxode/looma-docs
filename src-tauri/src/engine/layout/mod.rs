@@ -760,7 +760,7 @@ fn layout_hf_blocks(
 /// - Azul (`"grammar"`): sugerencias de gramática, estilo o puntuación (repeticiones, espacios dobles, puntuación sin espacio, minúscula tras punto).
 pub fn compute_page_proof_marks(page: &mut DisplayPage) {
     let fonts = FontMetricsEngine::global();
-    crate::commands::spellcheck::begin_spellcheck_pass();
+    crate::spelling::spellcheck::begin_spellcheck_pass();
     let mut marks = Vec::new();
 
     for item in &page.content {
@@ -918,7 +918,7 @@ pub fn compute_page_proof_marks(page: &mut DisplayPage) {
 
                 // B3. Ortografía y diccionario del usuario (subrayado ROJO)
                 if let Some((suggestion, reason)) =
-                    crate::commands::spellcheck::check_single_word(word)
+                    crate::spelling::spellcheck::check_single_word(word)
                 {
                     let prefix_w = fonts.measure_text(font, *bold, *italic, *size, &text[..word_start]);
                     let word_w = fonts.measure_text(font, *bold, *italic, *size, word);

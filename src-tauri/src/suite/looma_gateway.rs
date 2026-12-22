@@ -10,7 +10,7 @@
 
 use std::path::{Path, PathBuf};
 
-use crate::commands::mcp::{AiProviderConfig, McpServerConfig};
+use crate::ai::mcp::{AiProviderConfig, McpServerConfig};
 
 /// Las URL de servidores MCP compartidos se guardan como `looma-one:<id>`; la URL real y el token se resuelven al conectar.
 pub const MCP_URL_PREFIX: &str = "looma-one:";
@@ -166,6 +166,7 @@ pub fn parse_mcp_index(raw: &str) -> Vec<McpServerConfig> {
                         command: String::new(),
                         args: Vec::new(),
                         auth_header: String::new(),
+                        env: Default::default(),
                         enabled: true,
                     })
                 })
@@ -295,7 +296,7 @@ mod tests {
     #[test]
     #[ignore]
     fn live_docs_uses_looma_one() {
-        use crate::commands::ai_agent::{run_chat_step, ChatMsg, ChatStepRequest};
+        use crate::ai::agent::{run_chat_step, ChatMsg, ChatStepRequest};
         let provider = default_provider();
         let req = ChatStepRequest {
             system: "Responde en español, muy breve.".to_string(),
