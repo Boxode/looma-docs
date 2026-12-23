@@ -30,7 +30,7 @@ Native Rust engine, `.docx` fidelity, bilingual spell checking, and an AI assist
 
 ---
 
-> **Project status:** version **0.1.2**. This is an early release: the foundation works and is tested
+> **Project status:** version **0.1.1**. This is an early release: the foundation works and is tested
 > automatically, but it is not a stable version yet. Use it knowing that things will change and bugs remain to be fixed.
 
 ## A tour
@@ -207,7 +207,7 @@ See [SECURITY.md](SECURITY.md).
 
 ## Status and known gaps
 
-Looma Docs is in **early release (0.1.2)**. Being upfront about what is not done yet:
+Looma Docs is in **early release (0.1.1)**. Being upfront about what is not done yet:
 
 - The English interface is **not fully translated yet**: some ribbon commands and the AI panel still appear in Spanish.
 - The **local AI engine is Windows-only**. macOS and Linux can use their own key or Ollama.
