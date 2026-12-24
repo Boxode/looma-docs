@@ -35,6 +35,18 @@
     "copyright": "© 2026 Looma. Todos los derechos reservados.",
     "license": "Apache-2.0",
     "licenseFile": "installer/LICENSE.rtf",
+    "resources": {
+      "../LICENSE": "licenses/LICENSE.txt",
+      "../NOTICE": "licenses/NOTICE.txt",
+      "../PRIVACY.md": "licenses/PRIVACY.md",
+      "../ABOUT.md": "licenses/ABOUT.md",
+      "../ATTRIBUTION.md": "licenses/ATTRIBUTION.md",
+      "../public/dict/LICENSE-en.txt": "licenses/dictionary-en.txt",
+      "../public/dict/LICENSE-es.txt": "licenses/dictionary-es.txt",
+      "../node_modules/@fontsource-variable/geist/LICENSE": "licenses/font-geist.txt",
+      "../node_modules/@fontsource-variable/jetbrains-mono/LICENSE": "licenses/font-jetbrains-mono.txt",
+      "../node_modules/@fontsource/instrument-serif/LICENSE": "licenses/font-instrument-serif.txt"
+    },
     "category": "Productivity",
     "shortDescription": "Procesador de textos de escritorio de alto rendimiento impulsado por Rust.",
     "longDescription": "Looma Docs es un procesador de textos profesional, rápido y offline con motor nativo en Rust, fidelidad OOXML (.docx), revisión ortográfica y gramatical, e IA/MCP integrada.",

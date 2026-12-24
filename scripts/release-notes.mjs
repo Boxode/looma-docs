@@ -133,6 +133,9 @@ export function downloadsSection() {
     '- **Linux (AppImage):** `chmod +x Looma*.AppImage && ./Looma*.AppImage`.',
     '',
     '</details>',
+    '',
+    'English synonyms are provided by [FreeDictionaryAPI.com](https://freedictionaryapi.com) with Wiktionary data',
+    '(CC BY-SA 4.0; not in the portable edition). Third-party licenses: see `ATTRIBUTION.md`.',
   ].join('\n');
 }
 

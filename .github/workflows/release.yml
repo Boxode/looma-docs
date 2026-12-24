@@ -139,7 +139,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
-            libgtk-3-dev libssl-dev libxdo-dev xdg-utils file
+            libgtk-3-dev libssl-dev libxdo-dev libdbus-1-dev xdg-utils file
 
       - uses: pnpm/action-setup@v4
 
@@ -223,7 +223,7 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y libwebkit2gtk-4.1-dev libappindicator3-dev librsvg2-dev patchelf \
-            libgtk-3-dev libssl-dev libxdo-dev xdg-utils file
+            libgtk-3-dev libssl-dev libxdo-dev libdbus-1-dev xdg-utils file
 
       - uses: pnpm/action-setup@v4
       - uses: actions/setup-node@v4
@@ -269,6 +269,12 @@ jobs:
               cp src-tauri/target/release/looma-docs.exe "stage/Looma-Docs-portable/Looma Docs.exe"
               echo "Portable mode: this file makes Looma Docs store its data next to the program." > stage/Looma-Docs-portable/portable.txt
               cp dist-portable/README.txt stage/Looma-Docs-portable/
+              mkdir -p stage/Looma-Docs-portable/licenses
+              cp LICENSE NOTICE ATTRIBUTION.md PRIVACY.md ABOUT.md stage/Looma-Docs-portable/licenses/
+              cp public/dict/LICENSE-en.txt public/dict/LICENSE-es.txt stage/Looma-Docs-portable/licenses/
+              for font in @fontsource-variable/geist @fontsource-variable/jetbrains-mono @fontsource/instrument-serif; do
+                cp "node_modules/$font/LICENSE" "stage/Looma-Docs-portable/licenses/font-${font##*/}.txt"
+              done
               (cd stage && 7z a -tzip "../dist-portable/$OUT" Looma-Docs-portable >/dev/null)
               ;;
             linux)
