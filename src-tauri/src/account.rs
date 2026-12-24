@@ -30,7 +30,8 @@ pub fn is_allowed_external_url(url: &str) -> bool {
     if authority.contains(':') && authority.split(':').nth(1) != Some("443") {
         return false;
     }
-    host == "getlooma.one" || host.ends_with(".getlooma.one") || host.ends_with(".supabase.co")
+    // Wiktionary: enlace a la fuente de los sinónimos.
+    host == "languagetool.org" || host == "freedictionaryapi.com" || host == "es.wiktionary.org" || host == "en.wiktionary.org" || host == "getlooma.one" || host.ends_with(".getlooma.one") || host.ends_with(".supabase.co")
 }
 
 #[tauri::command]

@@ -1,6 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useDocumentStore } from '@/modules/document/store/useDocumentStore';
 import { useProofStore, ProofItem } from '../store/useProofStore';
+import { OnlineSpellingOption } from './OnlineSpellingOption';
+import { SynonymSearch } from './SynonymSearch';
+import { AI_ENABLED } from '@/shared/config/edition';
 import { spellcheckService } from '../services/spellcheckService';
 import { X, CaretUp, CaretDown, CheckCircle, Plus } from '@/shared/icons';
 
@@ -308,6 +311,12 @@ export const SpellcheckPanel: React.FC = () => {
               );
             })}
           </div>
+        </>
+      )}
+      {AI_ENABLED && (
+        <>
+          <SynonymSearch />
+          <OnlineSpellingOption />
         </>
       )}
     </aside>

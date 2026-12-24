@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { getOnlineSettings } from '../services/onlineSpelling';
 import { spellcheckService } from '../services/spellcheckService';
 
 interface SuggestionListProps {
@@ -29,7 +30,9 @@ export const SuggestionList: React.FC<SuggestionListProps> = ({ word, primary, p
   }, [word, prev]);
 
   const known = primary && primary !== word ? [primary] : [];
-  const merged = [...known, ...(list ?? []).filter((s) => !known.includes(s))].slice(0, 6);
+  // Con sugerencias en línea activas, manda el orden de la lista recibida.
+  const ordered = getOnlineSettings().enabled ? [...(list ?? []), ...known] : [...known, ...(list ?? [])];
+  const merged = [...new Set(ordered)].slice(0, 6);
 
   return (
     <div className="space-y-1" data-testid="suggestion-list">

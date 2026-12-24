@@ -4,6 +4,7 @@ import { nativeCompute } from '@/shared/native/nativeCompute';
 import { useDocumentStore } from '@/modules/document/store/useDocumentStore';
 import { useProofStore, ProofActions, ProofItem } from '../store/useProofStore';
 import { lookupWordCorrection } from './dictionary';
+import { onlineSuggestions } from './onlineSpelling';
 import { beginSpellPass, checkWithDictionaries, dictionariesReady, loadDictionaries, suggestMany, suggestNow } from './dictionaryEngine';
 
 const DICTIONARY_REASON = 'Palabra no encontrada en el diccionario (español/inglés).';
@@ -113,10 +114,16 @@ async function resolvePlaceholders(issues: SpellcheckIssue[], limit: number): Pr
 export const spellcheckService = {
   /** Varias palabras sugeridas (más probable primero). Rust en la app de escritorio; JS en el navegador. */
   async suggestMany(word: string, prev?: string): Promise<string[]> {
-    const native = await nativeCompute.suggestWords(word, prev);
-    if (native) return native;
-    await loadDictionaries();
-    return suggestMany(word, prev);
+    const local = async () => {
+      const native = await nativeCompute.suggestWords(word, prev);
+      if (native) return native;
+      await loadDictionaries();
+      return suggestMany(word, prev);
+    };
+    const language = useDocumentStore.getState().metadata.currentLanguage;
+    const [online, internal] = await Promise.all([onlineSuggestions(word, prev, language), local()]);
+    if (online.length === 0) return internal;
+    return [...new Set([...online, ...internal])].slice(0, 6);
   },
 
   /** Garantiza que la incidencia tenga una sugerencia real antes de corregirla. */

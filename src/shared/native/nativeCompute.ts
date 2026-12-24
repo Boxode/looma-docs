@@ -282,7 +282,7 @@ export type NativeEditOp =
   | { op: 'setMargins'; top: number; right: number; bottom: number; left: number }
   | { op: 'setColumns'; count: number };
 
-const isTauriRuntime = (): boolean =>
+export const isTauriRuntime = (): boolean =>
   typeof window !== 'undefined' && Boolean((window as any).__TAURI_INTERNALS__);
 
 function analyzeDocumentFallback(text: string): NativeDocumentStats {
