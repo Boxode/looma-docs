@@ -125,6 +125,10 @@ one for current details. "Not built in" is not a criticism: those products simpl
 ### Spell checking
 
 - **Bilingual (Spanish and English)** checker with suggestions, based on Hunspell dictionaries.
+- **Synonyms** from Wiktionary (CC BY-SA 4.0; English through [FreeDictionaryAPI.com](https://freedictionaryapi.com)).
+  Needs internet; not in the portable edition.
+- **Optional online suggestions** from a LanguageTool-compatible server (not in the portable edition). The internal
+  dictionary is the fallback.
 - Personal dictionary, stored on your machine.
 
 ### Artificial intelligence and MCP (optional)
@@ -132,13 +136,13 @@ one for current details. "Not built in" is not a criticism: those products simpl
 | Capability | Details |
 | --- | --- |
 | **Bring your own key (BYOK)** | Google Gemini, Anthropic Claude, OpenAI, xAI Grok, or any service compatible with the OpenAI API (including Ollama). Keys are configured on your machine. |
-| **Copilot-style suggestions** | Gray ghost text as you type: <kbd>Tab</kbd> accepts, <kbd>Esc</kbd> dismisses. Can be switched off. |
+| **Copilot-style suggestions** | Gray ghost text as you type: <kbd>Tab</kbd> accepts, <kbd>Esc</kbd> dismisses. Off on new installs; you turn it on. |
 | **Local AI** | Local engine with downloadable models, to work without sending text to any service. Memory requirements depend on the chosen model. **For now it is only available on Windows**; on macOS and Linux use your own key or a compatible local service such as Ollama. |
 | **MCP** | Connect Model Context Protocol servers over **HTTP** or **stdio** to give the assistant tools. Commands are validated before they run. See the [MCP guide](docs/MCP.md). |
 | **No AI** | The **portable edition** is built without the `ai` feature: that code does not exist in the executable. |
 
 AI, MCP servers and third-party keys need an internet connection unless you use a local model. Writing, editing,
-spell checking and saving work offline.
+spell checking and saving work offline. Online spelling suggestions are optional and off by default.
 
 ### Looma account (optional)
 
@@ -308,9 +312,15 @@ Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code
 
 ## Privacy
 
-Looma Docs includes no telemetry or analytics libraries. Documents, spell checking and editing memory stay on your machine. Network access happens
-only when you ask for it: signing in to a Looma account, calling an AI provider you configured, connecting an MCP
-server, or downloading a local model.
+No telemetry, no analytics, and your documents are never sent to Looma. By itself the app only checks GitHub for new
+versions (you can turn that off) and keeps your session if you signed in. Cloud AI, online spelling suggestions,
+synonyms, MCP servers and model downloads use the network only when you use them. A local model keeps your text on
+your computer. Every connection is listed in [PRIVACY.md](PRIVACY.md).
+
+## Mission, vision and values
+
+Looma builds completely transparent tools that run on your computer, with local AI and no data collection. Read
+[ABOUT.md](ABOUT.md).
 
 ## License and credits
 

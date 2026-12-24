@@ -321,7 +321,7 @@ export const AccountSection: React.FC = () => {
                 </button>
                 <label className="inline-flex items-center gap-1.5 text-[11px] text-slate-600 cursor-pointer">
                   <input type="checkbox" checked={upd.autoCheck} onChange={(e) => upd.setAutoCheck(e.target.checked)} />
-                  Avisarme cuando haya una versión nueva
+                  Avisarme cuando haya una versión nueva (consulta GitHub)
                 </label>
               </div>
               <div className="text-[11px] text-slate-500">

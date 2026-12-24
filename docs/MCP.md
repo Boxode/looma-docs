@@ -76,8 +76,9 @@ to the model, only a note that there was one.
   reach, for example to a single folder.
 - **Data leaves through two paths.** The parameters go to the MCP server, and the results go to the AI provider you
   chose. With a local model, the second one stays on your computer.
-- **Tokens and environment variables are stored unencrypted** in `ai_config.json`, inside the app's data folder: `%APPDATA%\LoomaDocs` on Windows
-  and `~/LoomaDocs` on macOS and Linux. Use keys with minimal permissions and do not share that file.
+- **Tokens and environment variables are stored encrypted** (AES-256-GCM) in `ai_config.json`, inside the app's data
+  folder: `%APPDATA%\LoomaDocs` on Windows and `~/LoomaDocs` on macOS and Linux. The key lives in the system keychain; on
+  a system without one they stay unencrypted and the app says so. Use keys with minimal permissions anyway.
 - **Prefer `https://`** for remote servers. `http://` is accepted and does not protect the token in transit.
 - **Commands are validated before they start.** Characters that could chain commands (`&`, `|`, `<`, `>`, `^`, line
   breaks and others) are rejected, so an argument cannot contain them. On Windows, `%` is rejected in arguments too. Use

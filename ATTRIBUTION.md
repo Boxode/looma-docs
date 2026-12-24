@@ -14,6 +14,18 @@ files that ship with each package.
 
 The dictionaries are data files that the application reads at run time. They are not linked into the code.
 
+## Online services (only on request, not in the portable edition)
+
+| Service | Used for | Terms |
+| --- | --- | --- |
+| [Wikcionario](https://es.wiktionary.org) | Spanish synonyms | CC BY-SA 4.0; the source page is linked next to the results |
+| [FreeDictionaryAPI.com](https://freedictionaryapi.com) (Wiktionary) | English synonyms | CC BY-SA 4.0; 1,000 requests per hour per IP; asks to be credited |
+| A [LanguageTool](https://languagetool.org) server you configure | Spelling suggestions (off by default) | Depends on the server |
+
+No Wiktionary text is stored in the repository or shipped with the application. The public LanguageTool API is blocked
+because its terms do not allow automated requests. Wiktionary, Wikcionario, LanguageTool and FreeDictionaryAPI.com
+belong to their owners; Looma is not affiliated with or endorsed by them.
+
 ## Fonts
 
 | Font | Package | License |

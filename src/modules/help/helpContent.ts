@@ -29,6 +29,50 @@ import { AI_ENABLED } from '@/shared/config/edition';
 
 const ALL_ARTICLES: HelpArticle[] = [
   {
+    id: 'about-looma',
+    category: 'Empezar',
+    title: 'Misión, visión y valores de Looma',
+    keywords: 'looma misión visión valores transparencia quiénes somos',
+    body: [
+      AI_ENABLED
+        ? 'Misión: dar a las personas herramientas de trabajo completamente transparentes, que funcionen en su propio equipo, con inteligencia artificial local y sin telemetría ni recopilación de sus datos.'
+        : 'Misión: dar a las personas herramientas de trabajo completamente transparentes, que funcionen en su propio equipo, sin telemetría ni recopilación de sus datos.',
+      'Visión: que cualquier persona pueda crear con buenas herramientas sin tener que entregar a cambio su privacidad.',
+      'Valores: transparencia, privacidad, local primero, tú decides, honestidad y apertura (código bajo licencia Apache 2.0).',
+    ],
+  },
+  {
+    id: 'privacy',
+    category: 'Empezar',
+    title: 'Privacidad: qué sale de tu equipo',
+    keywords: 'privacidad datos telemetría internet conexión seguridad',
+    body: [
+      'Looma Docs no tiene telemetría ni analítica y no envía tus documentos a Looma.',
+      'Por sí sola, la app consulta GitHub para avisar de versiones nuevas (se desactiva en Archivo → Cuenta) y, si iniciaste sesión, mantiene tu cuenta.',
+      ...(AI_ENABLED
+        ? [
+            'Solo cuando usas la función: la IA en la nube recibe tu petición y el texto necesario; las sugerencias en gris, el texto cercano al cursor; los sinónimos y las sugerencias en línea, la palabra. Con un modelo local, tu texto no sale del equipo. Las claves API y los tokens se guardan cifrados, con una clave en el llavero de tu sistema.',
+          ]
+        : []),
+      'La lista completa está en PRIVACY.md, en la carpeta «licenses» de la instalación.',
+    ],
+  },
+  {
+    id: 'credits',
+    category: 'Empezar',
+    title: 'Créditos y licencias',
+    keywords: 'licencia créditos atribución terceros diccionario tipografías privacidad',
+    body: [
+      'Looma Docs se distribuye bajo la licencia Apache 2.0. Los textos de las licencias y la lista de componentes de terceros se instalan con la aplicación, en la carpeta «licenses».',
+      'Diccionarios: inglés derivado de SCOWL (Kevin Atkinson) y español de LibreOffice (GPL, LGPL o MPL). Tipografías Geist, JetBrains Mono e Instrument Serif (SIL Open Font License 1.1).',
+      ...(AI_ENABLED
+        ? [
+            'Servicios en línea, solo cuando los usas: sinónimos de Wikcionario y Wiktionary (CC BY-SA 4.0; en inglés mediante FreeDictionaryAPI.com) y sugerencias de un servidor LanguageTool que tú configures. Looma no está afiliada a ellos.',
+          ]
+        : []),
+    ],
+  },
+  {
     id: 'new-doc',
     category: 'Empezar',
     title: 'Crear un documento nuevo o usar una plantilla',
@@ -119,6 +163,12 @@ const ALL_ARTICLES: HelpArticle[] = [
     body: [
       'Las palabras desconocidas se subrayan en rojo mientras escribes. Haz clic derecho sobre una para ver sugerencias, ignorarla o añadirla a tu diccionario. F7 abre el panel con todas las incidencias.',
       'El indicador «Ortografía» de la barra de estado resume el estado y abre el mismo panel.',
+      ...(!AI_ENABLED
+        ? []
+        : [
+            'Opcional: en el panel puedes activar «Sugerencias en línea» con un servidor LanguageTool. Entonces se envían la palabra marcada y la anterior; si no hay respuesta, se usa el diccionario interno.',
+            'Sinónimos: escribe o selecciona una palabra al pie del panel y pulsa «Buscar». La palabra se envía a Wiktionary (CC BY-SA 4.0); en inglés, a través de FreeDictionaryAPI.com. Necesita internet.',
+          ]),
     ],
     action: { label: 'Abrir ortografía', run: { kind: 'spellcheck' } },
   },
@@ -149,7 +199,7 @@ const ALL_ARTICLES: HelpArticle[] = [
     keywords: 'copilot sugerencia autocompletar gris tab',
     body: [
       'Cuando haces una pausa al final de una frase, aparece en gris la continuación propuesta. Tab la acepta completa, Ctrl + → acepta una palabra, Esc la descarta y, si sigues escribiendo lo mismo, se va consumiendo.',
-      'Funciona con el modelo activo del panel IA. Puedes desactivarla en «Modelos IA › Sugerencias tipo Copilot». Alt + Espacio pide una sugerencia al momento.',
+      'Viene desactivada: actívala en «Modelos IA › Sugerencias tipo Copilot». Usa el modelo activo del panel IA; si es en la nube, el texto cercano al cursor se envía a ese proveedor en cada pausa. Alt + Espacio pide una sugerencia al momento.',
     ],
     action: { label: 'Ver ajustes', run: { kind: 'ai-panel', tab: 'providers' } },
   },
@@ -355,7 +405,7 @@ const ALL_TUTORIALS: Tutorial[] = [
     minutes: 2,
     summary: 'Escribe más rápido aceptando la continuación que propone la IA.',
     steps: [
-      { title: 'Activa un modelo', text: 'Necesitas un proveedor configurado en «Modelos IA».' },
+      { title: 'Actívalas', text: 'En «Modelos IA», configura un proveedor (mejor local) y activa «Sugerencias tipo Copilot».' },
       { title: 'Escribe y haz una pausa', text: 'Al terminar una frase y esperar un instante, aparece el texto gris tras el cursor.' },
       { title: 'Acepta lo que sirva', text: 'Tab acepta todo, Ctrl + → una palabra, Esc descarta. Seguir escribiendo lo mismo la va consumiendo.' },
     ],

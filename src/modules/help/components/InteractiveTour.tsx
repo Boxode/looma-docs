@@ -33,7 +33,7 @@ const ALL_TOUR_STEPS: TourStep[] = [
     titleEs: 'Bienvenido a Looma Docs',
     titleEn: 'Welcome to Looma Docs',
     bodyEs:
-      'Un procesador de texto de escritorio con corrector bilingüe, asistente de IA que escribe en tu documento, servidores MCP y sugerencias en gris mientras escribes. En unos minutos verás dónde está todo. Puedes salir con Esc y volver a verlo cuando quieras desde Archivo → Nuevo → Bienvenido.',
+      'Un procesador de texto de escritorio con corrector bilingüe, asistente de IA que escribe en tu documento, servidores MCP y, si las activas, sugerencias en gris mientras escribes. En unos minutos verás dónde está todo. Puedes salir con Esc y volver a verlo cuando quieras desde Archivo → Nuevo → Bienvenido.',
     bodyEn:
       'A desktop word processor with a bilingual spellchecker, an AI assistant that writes into your document, MCP servers and grey ghost-text suggestions as you type. In a few minutes you will see where everything lives. Press Esc to leave and replay it any time from File → New → Welcome.',
     tryEs: 'Usa las flechas ← → o Enter para avanzar.',
