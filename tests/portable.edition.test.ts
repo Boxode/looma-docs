@@ -75,7 +75,9 @@ describe('portable: AI code is not compiled in Rust', () => {
     const lib = fs.readFileSync('src-tauri/src/lib.rs', 'utf8');
     expect(lib).toContain('#[cfg(not(feature = "ai"))]');
     const portablePart = lib.split('#[cfg(not(feature = "ai"))]')[1];
-    expect(portablePart).not.toMatch(/\bai::|ai_|mcp_|local_ai_|looma_gateway/);
+    expect(portablePart).not.toMatch(/\bai::|ai_|mcp_|local_ai_|looma_gateway|spelling::online|spelling::synonyms/);
+    const spelling = fs.readFileSync('src-tauri/src/spelling/mod.rs', 'utf8');
+    expect(spelling).toMatch(/#\[cfg\(feature = "ai"\)\]\s*\npub mod online;/);
     expect(lib).toMatch(/#\[cfg\(feature = "ai"\)\]\s*\npub mod ai;/);
     const suite = fs.readFileSync('src-tauri/src/suite/mod.rs', 'utf8');
     expect(suite).toMatch(/#\[cfg\(feature = "ai"\)\]\s*\npub mod looma_gateway;/);

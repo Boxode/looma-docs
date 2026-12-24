@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 import fs from 'node:fs';
 
-// Edición portable (VITE_LOOMA_EDITION=portable): el código de IA/MCP se sustituye por un stub inerte.
+// Edición portable (VITE_LOOMA_EDITION=portable): el código de IA/MCP y el de sugerencias en línea se sustituyen por stubs inertes.
 const appVersion: string = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, './src-tauri/tauri.conf.json'), 'utf8')).version;
 const portable = process.env.VITE_LOOMA_EDITION === 'portable';
 const stub = path.resolve(import.meta.dirname, './src/modules/ai-assistant/portableStub.ts');
@@ -21,6 +21,14 @@ export default defineConfig({
             { find: /^@\/modules\/ai-assistant\/store\/useAiMcpStore$/, replacement: stub },
             { find: /^@\/modules\/ai-assistant\/components\/AiMcpPanel$/, replacement: stub },
             { find: /^@\/modules\/ai-assistant\/components\/CopilotGhostText$/, replacement: stub },
+            {
+              find: /^(\.|\.\.\/services)\/synonyms$/,
+              replacement: path.resolve(import.meta.dirname, './src/modules/spelling/services/synonyms.portable.ts'),
+            },
+            {
+              find: /^(\.|\.\.\/services)\/onlineSpelling$/,
+              replacement: path.resolve(import.meta.dirname, './src/modules/spelling/services/onlineSpelling.portable.ts'),
+            },
           ]
         : []),
       { find: '@', replacement: path.resolve(import.meta.dirname, './src') },
