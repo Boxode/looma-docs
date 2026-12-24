@@ -43,9 +43,9 @@
       "../ATTRIBUTION.md": "licenses/ATTRIBUTION.md",
       "../public/dict/LICENSE-en.txt": "licenses/dictionary-en.txt",
       "../public/dict/LICENSE-es.txt": "licenses/dictionary-es.txt",
-      "../node_modules/@fontsource-variable/geist/LICENSE": "licenses/font-geist.txt",
-      "../node_modules/@fontsource-variable/jetbrains-mono/LICENSE": "licenses/font-jetbrains-mono.txt",
-      "../node_modules/@fontsource/instrument-serif/LICENSE": "licenses/font-instrument-serif.txt"
+      "../third-party-licenses/font-geist.txt": "licenses/font-geist.txt",
+      "../third-party-licenses/font-jetbrains-mono.txt": "licenses/font-jetbrains-mono.txt",
+      "../third-party-licenses/font-instrument-serif.txt": "licenses/font-instrument-serif.txt"
     },
     "category": "Productivity",
     "shortDescription": "Procesador de textos de escritorio de alto rendimiento impulsado por Rust.",

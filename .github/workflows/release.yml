@@ -272,9 +272,7 @@ jobs:
               mkdir -p stage/Looma-Docs-portable/licenses
               cp LICENSE NOTICE ATTRIBUTION.md PRIVACY.md ABOUT.md stage/Looma-Docs-portable/licenses/
               cp public/dict/LICENSE-en.txt public/dict/LICENSE-es.txt stage/Looma-Docs-portable/licenses/
-              for font in @fontsource-variable/geist @fontsource-variable/jetbrains-mono @fontsource/instrument-serif; do
-                cp "node_modules/$font/LICENSE" "stage/Looma-Docs-portable/licenses/font-${font##*/}.txt"
-              done
+              cp third-party-licenses/font-*.txt stage/Looma-Docs-portable/licenses/
               (cd stage && 7z a -tzip "../dist-portable/$OUT" Looma-Docs-portable >/dev/null)
               ;;
             linux)
