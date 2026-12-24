@@ -190,7 +190,7 @@ const LS_MEM_KEY = 'looma_ai_doc_memory_v1';
 export const DEFAULT_AI_CONFIG: AiConfig = {
   activeProviderId: 'google',
   autoLoomaOne: true,
-  copilotEnabled: true,
+  copilotEnabled: false,
   useMcpInSuggestions: true,
   providers: [
     {
@@ -277,6 +277,11 @@ export const aiMcpService = {
     } catch {
       return DEFAULT_AI_CONFIG;
     }
+  },
+
+  /** ¿Las claves se guardan cifradas con el llavero del sistema? */
+  async secretsProtected(): Promise<boolean> {
+    return isTauri() ? await invoke<boolean>('ai_secrets_protected') : true;
   },
 
   async saveConfig(config: AiConfig): Promise<void> {

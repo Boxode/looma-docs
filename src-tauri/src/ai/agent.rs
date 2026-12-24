@@ -526,10 +526,20 @@ pub fn pick_provider(cfg: &crate::ai::mcp::AiConfig, gateway_up: bool) -> Result
         .ok_or_else(|| "No hay ningún proveedor IA configurado.".to_string())?;
     if cfg.auto_looma_one && gateway_up && chosen.vendor != crate::suite::looma_gateway::VENDOR {
         if let Some(one) = cfg.providers.iter().find(|p| p.vendor == crate::suite::looma_gateway::VENDOR && p.enabled) {
-            return Ok((one.clone(), Some(chosen)));
+            // El respaldo solo puede ser local: el texto nunca pasa a la nube sin que la persona lo haya elegido.
+            let fallback = Some(chosen).filter(|p| is_local_endpoint(&p.base_url));
+            return Ok((one.clone(), fallback));
         }
     }
     Ok((chosen, None))
+}
+
+/// ¿La dirección apunta a este mismo equipo?
+fn is_local_endpoint(url: &str) -> bool {
+    let rest = url.strip_prefix("http://").or_else(|| url.strip_prefix("https://")).unwrap_or_default();
+    let authority = rest.split(['/', '?', '#']).next().unwrap_or_default();
+    let host = if authority.starts_with('[') { authority.split_inclusive(']').next() } else { authority.split(':').next() };
+    !authority.contains('@') && matches!(host, Some("localhost" | "127.0.0.1" | "[::1]"))
 }
 
 pub fn active_provider() -> Result<AiProviderConfig, String> {
@@ -677,7 +687,13 @@ mod tests {
         // Looma One abierto + modo automático: gana Looma One y queda el elegido como respaldo.
         let (p, fallback) = pick_provider(&cfg_with("google", true), true).unwrap();
         assert_eq!(p.vendor, "looma-one");
-        assert_eq!(fallback.unwrap().id, "google");
+        assert!(fallback.is_none(), "a cloud provider is never a silent fallback");
+        let (_, fallback) = pick_provider(&cfg_with("looma-local", true), true).unwrap();
+        assert_eq!(fallback.unwrap().id, "looma-local");
+        assert!(is_local_endpoint("http://[::1]:11434/v1"));
+        for remote in ["http://localhost.evil.com/v1", "http://localhost:1@evil.com", "https://api.openai.com/v1"] {
+            assert!(!is_local_endpoint(remote), "{remote}");
+        }
         // Looma One cerrado: se usa el proveedor de siempre.
         let (p, fallback) = pick_provider(&cfg_with("google", true), false).unwrap();
         assert_eq!(p.id, "google");

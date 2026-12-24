@@ -71,6 +71,10 @@ export const AiMcpPanel: React.FC = () => {
   } = useAiMcpStore();
 
   const [prompt, setPrompt] = useState('');
+  const [unprotected, setUnprotected] = useState(false);
+  useEffect(() => {
+    void aiMcpService.secretsProtected().then((ok) => setUnprotected(!ok)).catch(() => {});
+  }, []);
   const [summaryDraft, setSummaryDraft] = useState('');
   const [styleDraft, setStyleDraft] = useState('');
   const [showMemoriesList, setShowMemoriesList] = useState(false);
@@ -450,6 +454,11 @@ export const AiMcpPanel: React.FC = () => {
         {/* TAB 2: PROVEEDORES IA (Looma IA Local Integrada + Google, Anthropic, OpenAI, Grok, Ollama) */}
         {activePanelTab === 'providers' && (
           <div className="space-y-3">
+            {unprotected && (
+              <p role="alert" className="text-[10.5px] text-amber-500">
+                Este equipo no tiene un llavero disponible: las claves API se guardarán sin cifrar.
+              </p>
+            )}
             {/* IA Local Integrada: catálogo según el equipo, descarga e inicio en 1 clic */}
             {localStatus && (
               <LocalModelsCard

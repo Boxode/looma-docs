@@ -5,3 +5,4 @@ pub mod local_ai;
 pub mod local_models;
 pub mod mcp;
 pub mod mcp_client;
+pub mod secrets;

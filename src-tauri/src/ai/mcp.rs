@@ -58,9 +58,10 @@ fn default_true() -> bool {
 impl Default for AiConfig {
     fn default() -> Self {
         Self {
-            active_provider_id: "google".to_string(),
+            // De fábrica: IA local y sin envíos automáticos mientras se escribe.
+            active_provider_id: "looma-local".to_string(),
             auto_looma_one: true,
-            copilot_enabled: true,
+            copilot_enabled: false,
             use_mcp_in_suggestions: true,
             providers: vec![
                 crate::suite::looma_gateway::default_provider(),
@@ -256,6 +257,11 @@ fn load_config_file() -> AiConfig {
     let path = config_path();
     if let Ok(raw) = std::fs::read_to_string(&path) {
         if let Ok(mut cfg) = serde_json::from_str::<AiConfig>(&raw) {
+            let key = crate::ai::secrets::master_key();
+            // Claves de una versión anterior en texto plano: se cifran ahora.
+            if crate::ai::secrets::open(&mut cfg, key.as_ref()) && key.is_some() {
+                let _ = save_config_disk(&cfg);
+            }
             if !cfg.providers.iter().any(|p| p.id == "looma-local") {
                 cfg.providers.insert(
                     0,
@@ -284,8 +290,14 @@ fn load_config_file() -> AiConfig {
 pub(crate) fn save_config_disk(cfg: &AiConfig) -> Result<(), String> {
     let mut cfg = cfg.clone();
     cfg.mcp_servers.retain(|s| !crate::suite::looma_gateway::is_shared_mcp(s));
+    let previous = std::fs::read_to_string(config_path()).ok().and_then(|raw| serde_json::from_str::<AiConfig>(&raw).ok());
+    crate::ai::secrets::seal(&mut cfg, previous.as_ref(), crate::ai::secrets::master_key().as_ref());
     let json = serde_json::to_string_pretty(&cfg).map_err(|e| e.to_string())?;
-    std::fs::write(config_path(), json).map_err(|e| format!("Error al guardar configuración IA/MCP: {e}"))
+    // Archivo temporal y renombrado: un corte a media escritura no pierde la configuración.
+    let temp = config_path().with_extension("json.tmp");
+    std::fs::write(&temp, json)
+        .and_then(|_| std::fs::rename(&temp, config_path()))
+        .map_err(|e| format!("Error al guardar configuración IA/MCP: {e}"))
 }
 
 pub(crate) fn load_memory_map() -> HashMap<String, DocumentMemory> {
